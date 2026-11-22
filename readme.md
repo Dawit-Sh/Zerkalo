@@ -1,76 +1,17 @@
-# Kvaesitso
+# Zerkalo
 
-<img src="https://raw.githubusercontent.com/MM2-0/Kvaesitso/main/assets/icons/ic_launcher.png" width="128">
+I built this launcher for my own personal use. If you find it interesting enough, you're welcome to use it, but it's made to suit me and the way I use my phone.
 
-Kvaesitso is a search focused, free and open source launcher for Android.
-
-[Website and documentation](https://kvaesitso.mm20.de)
-
-## Installation
-
-Kvaesitso can be installed on Android devices running Android 8.0 or higher, but a Google Pixel
-device running Android 11 or higher is recommended for the best experience.
-
-### Using an F-Droid client and MM20's repo
-
-The preferred way of installation is using the [F-Droid](https://f-droid.org) application. That way
-you will always be notified about updates. Kvaesitso is available in the official F-Droid
-repository, but all features depending on non-foss external APIs were removed.
-For feature-complete builds you can add [MM20's repository](https://fdroid.mm20.de). Just scan the
-code below or open
-the link on your phone:
-
-<img src="https://fdroid.mm20.de/repo/index.png" width="150" alt="QR code">
-
-https://fdroid.mm20.de/repo/
-
-The same version is also available
-in [IzzyOnDroid's repository](https://apt.izzysoft.de/fdroid/index/apk/de.mm20.launcher2.release).
-
-### Manual installation
-
-You can also download the latest release from
-the [releases page](https://github.com/MM2-0/Kvaesitso/releases/latest) and install it manually.
-
-## Report issues
-
-If you notice any bugs or issues create a new issue in
-the [issue tracker](https://github.com/MM2-0/Kvaesitso/issues). Before you do, please search the
-existing issues for any similar issues. Please include any relevant information such as steps to
-reproduce, stack traces, logs, and device information. These information can be founder under
-Settings > Debug > Crash reporter and Settings > Debug > Export debug information.
-
-## Feature requests
-
-If you have an idea for a new feature, just create a new issue. However, there is no guarantee that
-they will be implemented.
-
-## Contribute
-
-Contributions are always welcome. If you want to fix any existing issues just create a new pull
-request. If you plan to implement any (bigger) new features, please
-create an issue first so we can discuss if and how this feature should be implemented.
-
-If you want to help translating,
-see [how to translate the project.](https://kvaesitso.mm20.de/docs/contributor-guide/i18n)
-
-<a href="https://i18n.mm20.de/engage/kvaesitso/">
-<img src="https://i18n.mm20.de/widgets/kvaesitso/-/287x66-grey.png" alt ="Translation Status">
-</a>
-
-## Links
-
-- User guide: https://kvaesitso.mm20.de/docs/user-guide
-- F-Droid-Repository: https://fdroid.mm20.de
+It's a fork of [Kvaesitso](https://github.com/MM2-0/Kvaesitso) by MM20. The launcher underneath (search, widgets, settings) is their work. What I'm changing is the look, a neon HUD crossed with an old terminal, and the widgets I want on my home screen.
 
 ## Thanks to
 
-- [@EliotAku](https://github.com/EliotAku) for the app icon
-- All [translators and code contributors](https://github.com/MM2-0/Kvaesitso/graphs/contributors)
+- [MM2-0](https://github.com/MM2-0) and all the [Kvaesitso contributors and translators](https://github.com/MM2-0/Kvaesitso/graphs/contributors)
+- [@EliotAku](https://github.com/EliotAku) for Kvaesitso's app icon
 
 ## License
 
-This software is free software licensed under the GNU General Public License 3.0.
+GPL-3.0, the same as Kvaesitso. The original copyright notice is kept below.
 
 ```
 
