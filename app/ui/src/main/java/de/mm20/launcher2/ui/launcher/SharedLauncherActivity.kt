@@ -1,7 +1,18 @@
 package de.mm20.launcher2.ui.launcher
 
 import android.app.WallpaperManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZLook
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZPalette
+import de.mm20.launcher2.ui.theme.zerkalo.ZUnlockGlitch
+import de.mm20.launcher2.ui.theme.zerkalo.zBackground
+import de.mm20.launcher2.ui.theme.zerkalo.zCrtOverlay
+import de.mm20.launcher2.ui.theme.zerkalo.zGlitch
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -56,6 +67,7 @@ import de.mm20.launcher2.ui.launcher.scaffold.SearchBarPosition
 import de.mm20.launcher2.ui.launcher.scaffold.components.ClockAndWidgetsHomeComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ClockHomeComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.DismissComponent
+import de.mm20.launcher2.ui.launcher.scaffold.components.DrawerComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.FeedComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.LaunchComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.LauncherSettingsComponent
@@ -117,6 +129,13 @@ abstract class SharedLauncherActivity(
 
         val bottomSheetManager = LauncherBottomSheetManager(this)
 
+        ContextCompat.registerReceiver(
+            this,
+            unlockReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
             val wallpaperColors by wallpaperColorsAsState()
@@ -126,7 +145,8 @@ abstract class SharedLauncherActivity(
                 LocalWindowSize provides windowSize,
                 LocalSnackbarHostState provides snackbarHostState,
                 LocalWallpaperColors provides wallpaperColors,
-                LocalPreferDarkContentOverWallpaper provides (!dimBackground && wallpaperColors.supportsDarkText),
+                // Zerkalo always draws its own dark background, so content is always light.
+                LocalPreferDarkContentOverWallpaper provides false,
                 LocalBottomSheetManager provides bottomSheetManager,
             ) {
                 LauncherTheme {
@@ -136,10 +156,8 @@ abstract class SharedLauncherActivity(
 
                         val chargingAnimation by viewModel.chargingAnimation.collectAsState()
 
-                        val lightStatus =
-                            !dimBackground && (statusBarColor == SystemBarColors.Dark || statusBarColor == SystemBarColors.Auto && wallpaperColors.supportsDarkText)
-                        val lightNav =
-                            !dimBackground && (navBarColor == SystemBarColors.Dark || navBarColor == SystemBarColors.Auto && wallpaperColors.supportsDarkText)
+                        val lightStatus = false
+                        val lightNav = false
 
                         val hideStatus by viewModel.hideStatusBar.collectAsState()
                         val hideNav by viewModel.hideNavBar.collectAsState()
@@ -213,11 +231,19 @@ abstract class SharedLauncherActivity(
                                 }
                         }
 
+                        val zPalette = LocalZPalette.current
+                        val zLook = LocalZLook.current
                         OverlayHost(
                             modifier = Modifier
-                                .background(
-                                    if (dimBackground && darkTheme) Color(0f, 0f, 0f, 0.3f)
-                                    else Color.Transparent
+                                .zBackground(zPalette)
+                                .zCrtOverlay(zPalette, zLook.scanlines, zLook.flicker)
+                                .zGlitch(
+                                    zPalette,
+                                    enabled = zLook.glitch,
+                                    every = null,
+                                    mode = 1,
+                                    amplitude = 7.dp,
+                                    trigger = ZUnlockGlitch.events,
                                 )
                                 .fillMaxSize(),
                             contentAlignment = Alignment.BottomCenter
@@ -337,6 +363,11 @@ abstract class SharedLauncherActivity(
                                                     this@SharedLauncherActivity,
                                                     searchable
                                                 ),
+                                                animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
+                                            )
+
+                                            is GestureAction.Drawer -> ScaffoldGesture(
+                                                component = DrawerComponent,
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
                                             )
 
@@ -461,6 +492,35 @@ abstract class SharedLauncherActivity(
                     }
                 }
             }
+        }
+    }
+
+    private var lastUnlock = 0L
+
+    private val unlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_USER_PRESENT) return
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                ZUnlockGlitch.fire()
+            } else {
+                lastUnlock = SystemClock.elapsedRealtime()
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (lastUnlock != 0L && SystemClock.elapsedRealtime() - lastUnlock < 3000L) {
+            ZUnlockGlitch.fire()
+        }
+        lastUnlock = 0L
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            unregisterReceiver(unlockReceiver)
+        } catch (_: IllegalArgumentException) {
         }
     }
 

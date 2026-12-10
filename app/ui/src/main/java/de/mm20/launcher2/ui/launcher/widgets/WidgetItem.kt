@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.launcher.widgets
 import android.appwidget.AppWidgetManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -30,15 +29,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.launcher.sheets.ConfigureWidgetSheet
-import de.mm20.launcher2.ui.launcher.widgets.calendar.CalendarWidget
 import de.mm20.launcher2.ui.launcher.widgets.external.AppWidget
 import de.mm20.launcher2.ui.launcher.widgets.favorites.AppsWidget
-import de.mm20.launcher2.ui.launcher.widgets.music.MusicWidget
 import de.mm20.launcher2.ui.launcher.widgets.notes.NotesWidget
-import de.mm20.launcher2.ui.launcher.widgets.weather.WeatherWidget
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.CalendarWidget
 import de.mm20.launcher2.widgets.AppsWidget
@@ -46,6 +40,21 @@ import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
+import de.mm20.launcher2.widgets.VitalsWidget
+import de.mm20.launcher2.widgets.QuickOpsWidget
+import de.mm20.launcher2.widgets.ReadingWidget
+import de.mm20.launcher2.ui.launcher.widgets.hud.AtmosWidget
+import de.mm20.launcher2.ui.launcher.widgets.hud.HudQuickOps
+import de.mm20.launcher2.ui.launcher.widgets.hud.HudReading
+import de.mm20.launcher2.ui.launcher.widgets.hud.HudVitals
+import de.mm20.launcher2.ui.launcher.widgets.hud.JobsWidget
+import de.mm20.launcher2.ui.launcher.widgets.hud.NowPlayingWidget
+import de.mm20.launcher2.ui.theme.zerkalo.Z
+import de.mm20.launcher2.ui.theme.zerkalo.ZHeading
+import de.mm20.launcher2.ui.theme.zerkalo.ZPanel
+import de.mm20.launcher2.ui.theme.zerkalo.panelShape
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.draw.shadow
 
 @Composable
 fun WidgetItem(
@@ -65,15 +74,16 @@ fun WidgetItem(
     var isDragged by remember { mutableStateOf(false) }
     val elevation by animateDpAsState(if (isDragged) 8.dp else 0.dp)
 
-    val backgroundOpacity by animateFloatAsState(
-        if (widget is AppWidget && !widget.config.background && !editMode) 0f else MaterialTheme.transparency.surface,
-        label = "widgetCardBackgroundOpacity",
-    )
+    val boxed = editMode || !(widget is AppWidget && !widget.config.background)
+    // Kvaesitso's own widgets bring their own padding, the HUD widgets use the panel's.
+    val ownPadding = widget is AppWidget || widget is AppsWidget || widget is NotesWidget
 
-    LauncherCard(
-        modifier = modifier.zIndex(if (isDragged) 1f else 0f),
-        elevation = elevation,
-        backgroundOpacity = backgroundOpacity,
+    ZPanel(
+        modifier = modifier
+            .zIndex(if (isDragged) 1f else 0f)
+            .shadow(elevation, Z.palette.panelShape()),
+        boxed = boxed,
+        contentPadding = if (ownPadding || editMode) PaddingValues(0.dp) else PaddingValues(horizontal = 14.dp, vertical = 11.dp),
     ) {
         Column {
             AnimatedVisibility(editMode) {
@@ -123,24 +133,27 @@ fun WidgetItem(
                 }
             }
             AnimatedVisibility(!editMode) {
+                val headingPadding = Modifier.padding(start = 14.dp, end = 14.dp, top = 11.dp)
                 when (widget) {
-                    is WeatherWidget -> {
-                        WeatherWidget(widget)
-                    }
+                    is WeatherWidget -> AtmosWidget(widget)
 
-                    is MusicWidget -> {
-                        MusicWidget(widget)
-                    }
+                    is MusicWidget -> NowPlayingWidget(widget)
 
-                    is CalendarWidget -> {
-                        CalendarWidget(widget)
-                    }
+                    is CalendarWidget -> JobsWidget(widget)
 
-                    is AppsWidget -> {
+                    is VitalsWidget -> HudVitals()
+
+                    is QuickOpsWidget -> HudQuickOps()
+
+                    is ReadingWidget -> HudReading(widget)
+
+                    is AppsWidget -> Column {
+                        ZHeading("ls ~/favorites", modifier = headingPadding)
                         AppsWidget(widget)
                     }
 
-                    is NotesWidget -> {
+                    is NotesWidget -> Column {
+                        ZHeading("cat notes.md", modifier = headingPadding)
                         NotesWidget(
                             widget,
                             onWidgetAdd = onWidgetAdd,

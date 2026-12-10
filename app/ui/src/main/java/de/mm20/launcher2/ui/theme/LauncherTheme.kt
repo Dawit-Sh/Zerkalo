@@ -1,82 +1,50 @@
 package de.mm20.launcher2.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import de.mm20.launcher2.preferences.ui.UiSettings
-import de.mm20.launcher2.themes.ThemeRepository
+import de.mm20.launcher2.preferences.ui.ZerkaloSettings
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
-import de.mm20.launcher2.ui.theme.colorscheme.darkColorSchemeOf
-import de.mm20.launcher2.ui.theme.colorscheme.lightColorSchemeOf
-import de.mm20.launcher2.ui.theme.shapes.shapesOf
 import de.mm20.launcher2.ui.theme.transparency.LocalTransparencyScheme
-import de.mm20.launcher2.ui.theme.transparency.transparencySchemeOf
-import de.mm20.launcher2.ui.theme.typography.typographyOf
-import kotlinx.coroutines.flow.flatMapLatest
+import de.mm20.launcher2.ui.theme.transparency.TransparencyScheme
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZLook
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZPalette
+import de.mm20.launcher2.ui.theme.zerkalo.colorScheme
+import de.mm20.launcher2.ui.theme.zerkalo.materialShapes
+import de.mm20.launcher2.ui.theme.zerkalo.paletteOf
+import de.mm20.launcher2.ui.theme.zerkalo.typography
 import org.koin.compose.koinInject
-import de.mm20.launcher2.preferences.ColorScheme as ColorSchemePref
 
-
+/**
+ * Zerkalo draws everything from its own HUD palette (Signal or Terminal, picked in
+ * Settings > Appearance), so Kvaesitso's colour, shape and font schemes are not used here.
+ */
 @Composable
 fun LauncherTheme(
     content: @Composable () -> Unit
 ) {
-    val uiSettings: UiSettings = koinInject()
-    val themeRepository: ThemeRepository = koinInject()
+    val zerkaloSettings: ZerkaloSettings = koinInject()
+    val look by remember { zerkaloSettings.look }.collectAsState(null)
 
-    val themeColors by remember {
-        uiSettings.colorsId.flatMapLatest {
-            themeRepository.colors.getOrDefault(it)
-        }
-    }.collectAsState(null)
+    val currentLook = look ?: return
+    val palette = paletteOf(currentLook.theme)
 
-    val themeShapes by remember {
-        uiSettings.shapesId.flatMapLatest {
-            themeRepository.shapes.getOrDefault(it)
-        }
-    }.collectAsState(null)
-
-    val themeTypography by remember {
-        uiSettings.typographyId.flatMapLatest {
-            themeRepository.typographies.getOrDefault(it)
-        }
-    }.collectAsState(null)
-
-    val themeTransparencies by remember {
-        uiSettings.transparenciesId.flatMapLatest {
-            themeRepository.transparencies.getOrDefault(it)
-        }
-    }.collectAsState(null)
-
-    val colorSchemePref by remember { uiSettings.colorScheme }.collectAsState(
-        ColorSchemePref.System
-    )
-    val darkTheme =
-        colorSchemePref == ColorSchemePref.Dark || colorSchemePref == ColorSchemePref.System && isSystemInDarkTheme()
-
-    if (themeColors == null || themeShapes == null || themeTransparencies == null || themeTypography == null) {
-        return
-    }
-
-    val colorScheme = if (darkTheme) {
-        darkColorSchemeOf(themeColors!!)
-    } else {
-        lightColorSchemeOf(themeColors!!)
-    }
-
-    val shapes = shapesOf(themeShapes!!)
-    val typography = typographyOf(themeTypography!!)
-
-    val transparencyScheme = transparencySchemeOf(themeTransparencies!!)
-
+    val colorScheme = remember(palette) { palette.colorScheme() }
+    val typography = remember(palette) { palette.typography() }
+    val shapes = remember(palette) { palette.materialShapes() }
 
     CompositionLocalProvider(
-        LocalDarkTheme provides darkTheme,
-        LocalTransparencyScheme provides transparencyScheme,
+        LocalDarkTheme provides true,
+        LocalTransparencyScheme provides TransparencyScheme(
+            background = 0.92f,
+            surface = 1f,
+            elevatedSurface = 1f,
+        ),
+        LocalZPalette provides palette,
+        LocalZLook provides currentLook,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
@@ -86,4 +54,3 @@ fun LauncherTheme(
         )
     }
 }
-

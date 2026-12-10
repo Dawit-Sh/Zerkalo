@@ -68,6 +68,14 @@ sealed class Widget {
                     NotesWidget(entity.id, config)
                 }
 
+                VitalsWidget.Type -> VitalsWidget(entity.id)
+                QuickOpsWidget.Type -> QuickOpsWidget(entity.id)
+                ReadingWidget.Type -> ReadingWidget(
+                    entity.id,
+                    Json.decodeFromStringOrNull(entity.config?.takeIf { it.isNotBlank() })
+                        ?: ReadingWidgetConfig(),
+                )
+
                 else -> null
             }
         }

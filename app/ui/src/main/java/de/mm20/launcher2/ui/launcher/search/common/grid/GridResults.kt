@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.search.common.grid
 
+import de.mm20.launcher2.ui.launcher.search.common.zGroupHeading
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,6 +27,7 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
     columns: Int,
     reverse: Boolean = false,
 ) {
+    if (!reverse && items.isNotEmpty()) zGroupHeading(key, items.size)
     if (before != null) {
         item(
             key = "$key-before",
@@ -135,4 +138,5 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
             }
         }
     }
-}
+
+    if (reverse && items.isNotEmpty()) zGroupHeading(key, items.size)}

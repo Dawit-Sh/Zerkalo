@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.launcher.search.common.list
 
+import de.mm20.launcher2.ui.launcher.search.common.zGroupHeading
+
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.updateTransition
@@ -33,6 +35,7 @@ fun <T : SavableSearchable> LazyListScope.ListResults(
     reverse: Boolean = false,
     selectedIndex: Int = -1,
 ) {
+    if (!reverse && items.isNotEmpty()) zGroupHeading(key, items.size)
     if (before != null) {
         item(
             key = "$key-before",
@@ -85,6 +88,7 @@ fun <T : SavableSearchable> LazyListScope.ListResults(
             }
         }
     }
+    if (reverse && items.isNotEmpty()) zGroupHeading(key, items.size)
 }
 
 @Composable

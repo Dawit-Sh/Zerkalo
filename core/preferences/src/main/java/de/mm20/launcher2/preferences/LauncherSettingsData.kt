@@ -29,7 +29,7 @@ data class LauncherSettingsData internal constructor(
     val uiOrientation: ScreenOrientation = ScreenOrientation.Auto,
 
     val wallpaperDim: Boolean = false,
-    val wallpaperBlur: Boolean = true,
+    val wallpaperBlur: Boolean = false,
     val wallpaperBlurRadius: Int = 32,
 
     val mediaAllowList: Set<String> = emptySet(),
@@ -42,7 +42,7 @@ data class LauncherSettingsData internal constructor(
     @SerialName("clockWidgetStyle")
     val _clockWidgetStyle: ClockWidgetStyle = ClockWidgetStyle.Digital1(),
     @SerialName("clockWidgetStyle2")
-    internal val clockWidgetStyle: ClockWidgetStyleEnum = ClockWidgetStyleEnum.Digital1,
+    internal val clockWidgetStyle: ClockWidgetStyleEnum = ClockWidgetStyleEnum.Hud,
     val clockWidgetDigital1: ClockWidgetStyle.Digital1 = ClockWidgetStyle.Digital1(),
     val clockWidgetAnalog: ClockWidgetStyle.Analog = ClockWidgetStyle.Analog(),
     val clockWidgetCustom: ClockWidgetStyle.Custom = ClockWidgetStyle.Custom(),
@@ -56,14 +56,14 @@ data class LauncherSettingsData internal constructor(
     val _clockWidgetBatteryPart: Boolean = true,
     @SerialName("clockWidgetBatteryPart2")
     val clockWidgetBatteryPart: BatteryStatusVisibility = BatteryStatusVisibility.Show,
-    val clockWidgetMusicPart: Boolean = true,
-    val clockWidgetDatePart: Boolean = true,
+    val clockWidgetMusicPart: Boolean = false,
+    val clockWidgetDatePart: Boolean = false,
     val clockWidgetFillHeight: Boolean = false,
     val clockWidgetAlignment: ClockWidgetAlignment = ClockWidgetAlignment.Bottom,
 
     val homeScreenDock: Boolean = false,
     val homeScreenDockRows: Int = 1,
-    val homeScreenWidgets: Boolean = false,
+    val homeScreenWidgets: Boolean = true,
 
     val favoritesEnabled: Boolean = true,
     val favoritesFrequentlyUsed: Boolean = true,
@@ -112,12 +112,12 @@ data class LauncherSettingsData internal constructor(
     val gridList: Boolean = false,
     val gridListIcons: Boolean = true,
 
-    val searchBarStyle: SearchBarStyle = SearchBarStyle.Transparent,
+    val searchBarStyle: SearchBarStyle = SearchBarStyle.Solid,
     val searchBarColors: SearchBarColors = SearchBarColors.Auto,
     val searchBarKeyboard: Boolean = true,
     val searchLaunchOnEnter: Boolean = true,
-    val searchBarBottom: Boolean = false,
-    val searchBarFixed: Boolean = false,
+    val searchBarBottom: Boolean = true,
+    val searchBarFixed: Boolean = true,
 
     val searchResultsReversed: Boolean = false,
     val separateWorkProfile: Boolean = true,
@@ -126,10 +126,10 @@ data class LauncherSettingsData internal constructor(
 
     val hiddenItemsShowButton: Boolean = false,
 
-    val iconsShape: IconShape = IconShape.PlatformDefault,
+    val iconsShape: IconShape = IconShape.Frame,
     val iconsAdaptify: Boolean = false,
-    val iconsThemed: Boolean = false,
-    val iconsForceThemed: Boolean = false,
+    val iconsThemed: Boolean = true,
+    val iconsForceThemed: Boolean = true,
     val iconsPack: String? = null,
     @Deprecated("Use iconsThemed instead")
     val iconsPackThemed: Boolean = false,
@@ -154,7 +154,7 @@ data class LauncherSettingsData internal constructor(
     val gesturesSwipeDown: GestureAction = GestureAction.Search,
     val gesturesSwipeLeft: GestureAction = GestureAction.NoAction,
     val gesturesSwipeRight: GestureAction = GestureAction.NoAction,
-    val gesturesSwipeUp: GestureAction = GestureAction.Widgets(),
+    val gesturesSwipeUp: GestureAction = GestureAction.Drawer,
     val gesturesDoubleTap: GestureAction = GestureAction.ScreenLock,
     val gesturesLongPress: GestureAction = GestureAction.NoAction,
     val gesturesHomeButton: GestureAction = GestureAction.NoAction,
@@ -225,7 +225,13 @@ data class LauncherSettingsData internal constructor(
      */
     val localeCurrencies: List<String> = emptyList(),
 
-    val feedProviderPackage: String? = null
+    val feedProviderPackage: String? = null,
+
+    val zerkaloTheme: ZerkaloTheme = ZerkaloTheme.Signal,
+    val zerkaloScanlines: Boolean = true,
+    val zerkaloFlicker: Boolean = true,
+    val zerkaloGlitch: Boolean = true,
+    val zerkaloTintIcons: Boolean = true,
 
 
     ) {
@@ -234,6 +240,19 @@ data class LauncherSettingsData internal constructor(
     ) : this(
         gridColumnCount = context.resources.getInteger(R.integer.config_columnCount),
     )
+}
+
+@Serializable
+enum class ZerkaloTheme {
+    /**
+     * Black and yellow, cut-corner panels, terminal text. The main look.
+     */
+    Signal,
+
+    /**
+     * Green phosphor terminal.
+     */
+    Terminal,
 }
 
 @Serializable
@@ -252,6 +271,7 @@ internal enum class ClockWidgetStyleEnum {
     Segment,
     Empty,
     Custom,
+    Hud,
 }
 
 @Serializable
@@ -298,6 +318,10 @@ sealed interface ClockWidgetStyle {
     data object Empty : ClockWidgetStyle
 
     @Serializable
+    @SerialName("hud")
+    data object Hud : ClockWidgetStyle
+
+    @Serializable
     @SerialName("custom")
     data class Custom(
         val widgetId: Int? = null,
@@ -337,6 +361,7 @@ enum class SearchBarColors {
 @Serializable
 enum class IconShape {
     PlatformDefault,
+    Frame,
     Circle,
     Square,
     RoundedSquare,
@@ -421,6 +446,10 @@ sealed interface GestureAction {
     @Serializable
     @SerialName("launcher_settings")
     data object LauncherSettings : GestureAction
+
+    @Serializable
+    @SerialName("drawer")
+    data object Drawer : GestureAction
 }
 
 

@@ -144,16 +144,17 @@ abstract class AppDatabase : RoomDatabase() {
 
                             connection.prepare(
                                 "INSERT INTO Widget (`type`, `position`, `id`, `parentId`) VALUES " +
-                                        "('weather', 0, ?, ?)," +
+                                        "('vitals', 0, ?, ?)," +
                                         "('music', 1, ?, ?)," +
-                                        "('calendar', 2, ?, ?);"
+                                        "('calendar', 2, ?, ?)," +
+                                        "('weather', 3, ?, ?)," +
+                                        "('quickops', 4, ?, ?)," +
+                                        "('reading', 5, ?, ?);"
                             ).use {
-                                it.bindBlob(1, UUID.randomUUID().toBytes())
-                                it.bindBlob(2, defaultParentId.toBytes())
-                                it.bindBlob(3, UUID.randomUUID().toBytes())
-                                it.bindBlob(4, defaultParentId.toBytes())
-                                it.bindBlob(5, UUID.randomUUID().toBytes())
-                                it.bindBlob(6, defaultParentId.toBytes())
+                                for (i in 0 until 6) {
+                                    it.bindBlob(i * 2 + 1, UUID.randomUUID().toBytes())
+                                    it.bindBlob(i * 2 + 2, defaultParentId.toBytes())
+                                }
                                 it.step()
                             }
                         }

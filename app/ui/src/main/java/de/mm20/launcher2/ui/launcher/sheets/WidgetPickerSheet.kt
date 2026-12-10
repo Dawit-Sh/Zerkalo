@@ -71,6 +71,9 @@ import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
+import de.mm20.launcher2.widgets.VitalsWidget
+import de.mm20.launcher2.widgets.QuickOpsWidget
+import de.mm20.launcher2.widgets.ReadingWidget
 import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
 import java.util.UUID
@@ -386,6 +389,9 @@ fun WidgetPickerSheet(
                                     MusicWidget.Type -> MusicWidget(id)
                                     AppsWidget.Type -> AppsWidget(id)
                                     NotesWidget.Type -> NotesWidget(id)
+                                    VitalsWidget.Type -> VitalsWidget(id)
+                                    QuickOpsWidget.Type -> QuickOpsWidget(id)
+                                    ReadingWidget.Type -> ReadingWidget(id)
                                     else -> return@clickable
                                 }
                                 onWidgetSelected(widget)
@@ -404,6 +410,9 @@ fun WidgetPickerSheet(
                                         MusicWidget.Type -> R.drawable.music_note_24px
                                         AppsWidget.Type -> R.drawable.apps_24px
                                         NotesWidget.Type -> R.drawable.sticky_note_2_24px
+                                        VitalsWidget.Type -> R.drawable.battery_full_24px
+                                        QuickOpsWidget.Type -> R.drawable.toggle_on_24px
+                                        ReadingWidget.Type -> R.drawable.book_24px
                                         else -> R.drawable.widgets_24px
                                     }
                                 ),

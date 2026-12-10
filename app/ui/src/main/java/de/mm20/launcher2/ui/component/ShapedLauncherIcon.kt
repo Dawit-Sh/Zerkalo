@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -318,6 +319,8 @@ val LocalIconShape = compositionLocalOf<Shape> { CircleShape }
 fun getShape(iconShape: IconShape): Shape {
     return when (iconShape) {
         IconShape.PlatformDefault -> PlatformShape
+        // Zerkalo: a square frame with two cut corners, like the HUD panels
+        IconShape.Frame -> CutCornerShape(topEndPercent = 24, bottomStartPercent = 24)
         IconShape.Circle -> CircleShape
         IconShape.Square -> RectangleShape
         IconShape.RoundedSquare -> RoundedCornerShape(25)

@@ -501,6 +501,7 @@ private fun getShapeName(shape: IconShape?): String? {
             IconShape.Circle -> R.string.preference_icon_shape_circle
             IconShape.Teardrop -> R.string.preference_icon_shape_teardrop
             IconShape.Pebble -> R.string.preference_icon_shape_pebble
+            IconShape.Frame -> R.string.preference_icon_shape_frame
             else -> return null
         }
     )

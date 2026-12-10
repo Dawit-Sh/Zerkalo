@@ -1,5 +1,10 @@
 package de.mm20.launcher2.ui.component
 
+import androidx.compose.ui.unit.sp
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZPalette
+import de.mm20.launcher2.ui.theme.zerkalo.ZCursor
+import de.mm20.launcher2.ui.theme.zerkalo.ZText
+
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloat
@@ -146,24 +151,34 @@ fun SearchBar(
                 verticalArrangement = if (reverse) Arrangement.BottomReversed else Arrangement.Top
             ) {
                 Row(
-                    modifier = Modifier.height(48.dp),
+                    modifier = Modifier.height(50.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        modifier = Modifier.padding(12.dp),
-                        painter = painterResource(R.drawable.search_24px),
-                        contentDescription = null,
-                        tint = contentColor
+                    val zp = LocalZPalette.current
+                    Text(
+                        text = zp.prompt,
+                        modifier = Modifier.padding(start = 14.dp, end = 8.dp),
+                        style = ZText.body(zp).copy(fontSize = 14.sp),
+                        color = zp.accent,
+                        maxLines = 1,
                     )
                     Box(
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart,
                     ) {
                         if (value.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.search_bar_placeholder),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = contentColor
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (zp.isTerminal) "type an app, a name, a sum" else "find anything",
+                                    style = ZText.body(zp).copy(fontSize = 14.sp),
+                                    color = zp.muted,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(end = 8.dp),
+                                )
+                                if (level == SearchBarLevel.Resting) {
+                                    ZCursor(color = zp.accent)
+                                }
+                            }
                         }
                         BasicTextField(
                             modifier = Modifier
@@ -175,8 +190,9 @@ fun SearchBar(
                                 .semantics {
                                     contentDescription = context.getString(R.string.search_bar_placeholder)
                                 },
-                            textStyle = MaterialTheme.typography.titleMedium.copy(
-                                color = contentColor
+                            textStyle = ZText.body(LocalZPalette.current).copy(
+                                fontSize = 14.sp,
+                                color = LocalZPalette.current.text,
                             ),
                             singleLine = true,
                             value = value,

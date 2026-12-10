@@ -83,6 +83,9 @@ fun AppWidget(
                     is CalendarWidget -> it.copy(id = widget.id)
                     is AppsWidget -> it.copy(id = widget.id)
                     is NotesWidget -> it.copy(id = widget.id)
+                    is de.mm20.launcher2.widgets.VitalsWidget -> it.copy(id = widget.id)
+                    is de.mm20.launcher2.widgets.QuickOpsWidget -> it.copy(id = widget.id)
+                    is de.mm20.launcher2.widgets.ReadingWidget -> it.copy(id = widget.id)
                 }
                 onWidgetUpdate(updatedWidget)
                 replaceWidget = false

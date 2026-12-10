@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.locals.LocalCardStyle
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZPalette
 import de.mm20.launcher2.ui.theme.transparency.transparency
 
 @Composable
@@ -26,6 +27,7 @@ fun LauncherCard(
     ),
     content: @Composable () -> Unit = {}
 ) {
+    val p = LocalZPalette.current
     Surface(
         modifier = modifier,
         shape = shape,
@@ -33,6 +35,8 @@ fun LauncherCard(
         contentColor = MaterialTheme.colorScheme.onSurface,
         color = color,
         shadowElevation = if (backgroundOpacity == 1f) elevation else 0.dp,
-        tonalElevation = elevation,
+        tonalElevation = 0.dp,
+        // HUD panels: a thin accent edge instead of a tonal tint
+        border = if (backgroundOpacity > 0f) BorderStroke(1.dp, p.border) else null,
     )
 }

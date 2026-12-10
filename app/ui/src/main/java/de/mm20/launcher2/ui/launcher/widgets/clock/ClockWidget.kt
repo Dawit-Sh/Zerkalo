@@ -65,6 +65,9 @@ import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.ktx.atTone
+import de.mm20.launcher2.ui.theme.zerkalo.LocalZPalette
+import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.HudClock
+import de.mm20.launcher2.ui.launcher.widgets.hud.HudDock
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.AnalogClock
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.BinaryClock
 import de.mm20.launcher2.ui.launcher.widgets.clock.clocks.CustomClock
@@ -97,7 +100,9 @@ fun ClockWidget(
         color == ClockWidgetColors.Auto && LocalPreferDarkContentOverWallpaper.current || color == ClockWidgetColors.Dark
 
     val contentColor =
-        if (darkColors) {
+        if (clockStyle is ClockWidgetStyle.Hud) {
+            LocalZPalette.current.accent
+        } else if (darkColors) {
             MaterialTheme.colorScheme.primary.atTone(30)
         } else {
             MaterialTheme.colorScheme.primary.atTone(99)
@@ -150,6 +155,43 @@ fun ClockWidget(
                 }
                 HorizontalDivider()
                 ConfigureClockWidgetSheet(expanded = configure, onDismiss = { configure = false })
+            }
+        } else if (clockStyle is ClockWidgetStyle.Hud) {
+            Column(modifier = modifier) {
+                Box(
+                    modifier = Modifier
+                        .then(if (fillScreenHeight) Modifier.weight(1f) else Modifier)
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentAlignment = when (alignment) {
+                        ClockWidgetAlignment.Center -> Alignment.CenterStart
+                        ClockWidgetAlignment.Top -> Alignment.TopStart
+                        else -> Alignment.BottomStart
+                    }
+                ) {
+                    Column {
+                        Box(
+                            modifier = Modifier.clickable(
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() }
+                            ) {
+                                viewModel.launchClockApp(context)
+                            }
+                        ) {
+                            Clock(clockStyle, compact == true, darkColors)
+                        }
+                        if (partProvider != null) {
+                            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                DynamicZone(
+                                    modifier = Modifier.padding(top = 8.dp),
+                                    compact = false,
+                                    provider = partProvider,
+                                )
+                            }
+                        }
+                    }
+                }
+                HudDock(modifier = Modifier.padding(bottom = 12.dp))
             }
         } else {
             Column(modifier = modifier) {
@@ -329,6 +371,10 @@ fun Clock(
 
         is ClockWidgetStyle.Custom -> CustomClock(style, compact, useThemeColor, darkColors)
         is ClockWidgetStyle.Empty -> {}
+        is ClockWidgetStyle.Hud -> HudClock(
+            time = time,
+            twentyFourHours = isTwentyFourHours,
+        )
         else -> {}
     }
 }

@@ -868,6 +868,17 @@ internal class LauncherScaffoldState(
         isOpeningSearch = false
     }
 
+    /**
+     * Opens the app drawer, if one of the gestures leads to it.
+     */
+    suspend fun openDrawer(): Boolean {
+        val gesture = Gesture.entries.firstOrNull {
+            config[it]?.component is de.mm20.launcher2.ui.launcher.scaffold.components.DrawerComponent
+        } ?: return false
+        navigateToPage(gesture)
+        return true
+    }
+
     suspend fun navigateToPage(gesture: Gesture) {
         currentGesture = gesture
         val anim = config[gesture]?.animation ?: return
@@ -1297,6 +1308,7 @@ internal fun LauncherScaffold(
 
             CompositionLocalProvider(
                 LocalScaffoldPage provides ScaffoldPage.Home,
+                LocalDrawerOpener provides { scope.launch { state.openDrawer() } },
             ) {
                 config.homeComponent.Component(
                     Modifier

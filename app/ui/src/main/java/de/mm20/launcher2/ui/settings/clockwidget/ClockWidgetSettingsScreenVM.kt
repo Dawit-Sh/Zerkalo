@@ -27,6 +27,7 @@ class ClockWidgetSettingsScreenVM : ViewModel(), KoinComponent {
 
     val availableClockStyles = combine(settings.digital1, settings.analog, settings.custom) { digital1, analog, custom ->
         listOf(
+            ClockWidgetStyle.Hud,
             digital1,
             ClockWidgetStyle.Digital2,
             analog,

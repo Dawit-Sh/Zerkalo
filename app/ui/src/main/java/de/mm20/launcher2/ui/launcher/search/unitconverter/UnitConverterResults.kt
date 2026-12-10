@@ -37,6 +37,7 @@ import de.mm20.launcher2.ui.launcher.search.common.ShowAllButton
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItemSurface
 import de.mm20.launcher2.unitconverter.Dimension
 import java.util.Date
+import de.mm20.launcher2.ui.launcher.search.common.zGroupHeading
 import kotlin.math.min
 
 fun LazyListScope.UnitConverterResults(
@@ -47,6 +48,7 @@ fun LazyListScope.UnitConverterResults(
 ) {
     if (converters.isNotEmpty()) {
         val converter = converters.first()
+        if (!reverse) zGroupHeading("converter")
         item(
             key = "converter-header",
         ) {
@@ -203,6 +205,7 @@ fun LazyListScope.UnitConverterResults(
                 }
             }
         }
+        if (reverse) zGroupHeading("converter")
     }
 }
 

@@ -506,6 +506,7 @@
     <string name="preference_icon_shape_circle">Circle</string>
     <string name="preference_icon_shape_teardrop">Teardrop</string>
     <string name="preference_icon_shape_pebble">Pebble</string>
+    <string name="preference_icon_shape_frame">Frame</string>
     <string name="preference_icon_shape_hexagon">Hexagon</string>
     <string name="preference_category_searchbar">Search bar</string>
     <string name="preference_screen_integrations">Integrations</string>
@@ -835,6 +836,7 @@
     <string name="gesture_action_power_menu">Power menu</string>
     <string name="gesture_action_recents">Recent apps</string>
     <string name="gesture_action_feed">Feed</string>
+    <string name="gesture_action_drawer">App drawer (inventory)</string>
     <string name="gesture_failed_message">You have performed a \"%1$s\" gesture. This gesture is currently set to trigger a \"%2$s\" action. However, the action could not be performed for the following reason:</string>
     <string name="missing_permission_accessibility_gesture_failed">The launcher\'s accessibility service needs to be enabled to perform this action.</string>
     <string name="missing_permission_accessibility_gesture_settings">This action requires the launcher\'s accessibility service to be enabled.</string>
@@ -1129,4 +1131,18 @@
     <string name="typo_preview_medium2">Preview</string>
     <string name="typo_preview_long">The quick brown fox\njumps over 1234790</string>
     <string name="preference_category_donate">Support the development</string>
+    <string name="zerkalo_category_theme">HUD</string>
+    <string name="zerkalo_theme">Theme</string>
+    <string name="zerkalo_theme_signal">Signal (black and yellow)</string>
+    <string name="zerkalo_theme_terminal">Ghost Terminal (green phosphor)</string>
+    <string name="zerkalo_tint_icons">Tint app icons</string>
+    <string name="zerkalo_tint_icons_on">Icons drawn in the theme\'s colours</string>
+    <string name="zerkalo_tint_icons_off">Icons keep their own colours</string>
+    <string name="zerkalo_category_effects">Screen effects</string>
+    <string name="zerkalo_scanlines">Scanlines</string>
+    <string name="zerkalo_scanlines_summary">Faint lines over everything, like an old screen</string>
+    <string name="zerkalo_flicker">CRT flicker</string>
+    <string name="zerkalo_flicker_summary">A light dip in brightness now and then</string>
+    <string name="zerkalo_glitch">Glitch</string>
+    <string name="zerkalo_glitch_summary">On the clock and when you unlock the phone</string>
 </resources>
