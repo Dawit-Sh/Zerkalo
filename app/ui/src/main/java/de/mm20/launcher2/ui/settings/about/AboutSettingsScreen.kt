@@ -80,25 +80,25 @@ fun AboutSettingsScreen() {
             }
         }
         item {
-            PreferenceCategory(title = stringResource(id = R.string.preference_category_donate)) {
+            PreferenceCategory(title = stringResource(id = R.string.preference_category_links)) {
                 Preference(
-                    icon = R.drawable.favorite_24px,
-                    title = "GitHub Sponsors",
-                    summary = "github.com/sponsors/MM2-0",
+                    icon = R.drawable.github,
+                    title = "Zerkalo on GitHub",
+                    summary = "github.com/Dawit-Sh/Zerkalo",
                     onClick = {
-
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://github.com/sponsors/MM2-0".toUri()
+                            data = "https://github.com/Dawit-Sh/Zerkalo".toUri()
                         })
                     }
                 )
             }
         }
         item {
-            PreferenceCategory(title = stringResource(id = R.string.preference_category_links)) {
+            // Zerkalo is built on Kvaesitso. Thanks to its author and contributors.
+            PreferenceCategory(title = "Built on Kvaesitso, with thanks") {
                 Preference(
                     icon = R.drawable.github,
-                    title = "GitHub",
+                    title = "Kvaesitso by MM2-0",
                     summary = "github.com/MM2-0/Kvaesitso",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
@@ -107,23 +107,22 @@ fun AboutSettingsScreen() {
                     }
                 )
                 Preference(
-                    icon = R.drawable.telegram,
-                    title = stringResource(id = R.string.preference_about_telegram),
-                    summary = "t.me/Kvaesitso",
+                    icon = R.drawable.favorite_24px,
+                    title = "Support Kvaesitso (GitHub Sponsors)",
+                    summary = "github.com/sponsors/MM2-0",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data = "https://t.me/Kvaesitso".toUri()
+                            data = "https://github.com/sponsors/MM2-0".toUri()
                         })
                     }
                 )
                 Preference(
-                    icon = R.drawable.fdroid,
-                    title = stringResource(id = R.string.preference_about_fdroid),
-                    summary = "fdroid.mm20.de",
+                    icon = R.drawable.telegram,
+                    title = "Kvaesitso on Telegram",
+                    summary = "t.me/Kvaesitso",
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
-                            data =
-                                "https://fdroid.mm20.de".toUri()
+                            data = "https://t.me/Kvaesitso".toUri()
                         })
                     }
                 )

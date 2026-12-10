@@ -2,7 +2,7 @@
 mustache = "0.9.14"
 jacksonCore = "2.22.3"
 jacksonDataformatYaml = "2.22.3"
-minSdk = "26"
+minSdk = "33"
 compileSdk = "37"
 compileSdkMinor = "1"
 targetSdk = "37"

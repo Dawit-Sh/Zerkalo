@@ -121,6 +121,38 @@ val OpenSourceLicenses = arrayOf(
         url = "https://insert-koin.io/"
     ),
     OpenSourceLibrary(
+        name = "VT323",
+        description = "A monospaced font based on old computer terminals",
+        licenseName = R.string.open_font_license_name,
+        copyrightNote = "Copyright 2011, The VT323 Project Authors",
+        licenseText = R.raw.license_ofl,
+        url = "https://fonts.google.com/specimen/VT323"
+    ),
+    OpenSourceLibrary(
+        name = "Share Tech Mono",
+        description = "A monospaced technical sans serif",
+        licenseName = R.string.open_font_license_name,
+        copyrightNote = "Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'",
+        licenseText = R.raw.license_ofl,
+        url = "https://fonts.google.com/specimen/Share+Tech+Mono"
+    ),
+    OpenSourceLibrary(
+        name = "IBM Plex Mono",
+        description = "The monospaced member of the IBM Plex family",
+        licenseName = R.string.open_font_license_name,
+        copyrightNote = "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+        licenseText = R.raw.license_ofl,
+        url = "https://fonts.google.com/specimen/IBM+Plex+Mono"
+    ),
+    OpenSourceLibrary(
+        name = "Rajdhani",
+        description = "A squared, technical display sans",
+        licenseName = R.string.open_font_license_name,
+        copyrightNote = "Copyright (c) 2014, Indian Type Foundry",
+        licenseText = R.raw.license_ofl,
+        url = "https://fonts.google.com/specimen/Rajdhani"
+    ),
+    OpenSourceLibrary(
         name = "Google Sans Flex",
         description = "A geometric sans serif typeface",
         licenseName = R.string.open_font_license_name,

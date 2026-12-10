@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zerkalo app icon: a cut-corner HUD frame around a Z, with two glitch slices. Our own art. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- frame -->
+    <path
+        android:pathData="M31,31 H68 L77,40 V77 H40 L31,68 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#F3E600"
+        android:strokeLineJoin="miter"
+        android:fillColor="#00000000" />
+    <!-- Z -->
+    <path
+        android:pathData="M41,41 H67 V47 L50.5,61 H67 V67 H41 V61 L57.5,47 H41 Z"
+        android:fillColor="#F3E600" />
+    <!-- glitch slices -->
+    <path
+        android:pathData="M58,52.5 H74 V55 H58 Z"
+        android:fillColor="#F3E600"
+        android:fillAlpha="0.75" />
+    <path
+        android:pathData="M34,56 H45 V57.5 H34 Z"
+        android:fillColor="#00E1FF"
+        android:fillAlpha="0.8" />
+</vector>
