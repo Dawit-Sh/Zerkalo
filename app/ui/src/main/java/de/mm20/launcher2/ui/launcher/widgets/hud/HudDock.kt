@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.launcher.widgets.hud
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.MediaStore
 import android.provider.Telephony
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import de.mm20.launcher2.ui.launcher.scaffold.LocalDrawerOpener
 import de.mm20.launcher2.ui.theme.zerkalo.Z
 import de.mm20.launcher2.ui.theme.zerkalo.ZButton
@@ -103,6 +103,6 @@ private fun Context.openMessages() {
     if (launch != null) {
         startSafely(launch)
     } else {
-        startSafely(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")))
+        startSafely(Intent(Intent.ACTION_SENDTO, "smsto:".toUri()))
     }
 }

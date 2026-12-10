@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -162,7 +163,7 @@ fun HudQuickOps() {
             } else {
                 open(
                     Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
-                        .setData(android.net.Uri.parse("package:${context.packageName}"))
+                        .setData("package:${context.packageName}".toUri())
                 )
             }
         },

@@ -89,7 +89,7 @@ fun HudClock(
                 color = if (p.isTerminal) p.muted else p.accent.copy(alpha = 0.7f),
                 modifier = Modifier.weight(1f),
             )
-            if (online) ZTag("ONLINE", p.ok) else ZTag("OFFLINE", p.alert)
+            if (online) ZTag("ONLINE", color = p.ok) else ZTag("OFFLINE", color = p.alert)
         }
         Row(
             verticalAlignment = Alignment.Bottom,

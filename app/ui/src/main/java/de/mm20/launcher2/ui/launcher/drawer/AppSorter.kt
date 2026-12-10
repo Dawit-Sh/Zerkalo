@@ -1,11 +1,12 @@
 package de.mm20.launcher2.ui.launcher.drawer
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.MediaStore
+import androidx.core.net.toUri
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -86,6 +87,9 @@ object AppSorter {
         }
     }
 
+    // The launcher holds QUERY_ALL_PACKAGES (declared in the app module's manifest, which
+    // lint can't see from this module).
+    @SuppressLint("QueryPermissionsNeeded")
     private fun roles(context: Context): Map<String, DrawerTab> {
         roles?.let { return it }
         val pm = context.packageManager
@@ -106,8 +110,8 @@ object AppSorter {
 
         // Strongest first: the first match wins
         add(Intent(Intent.ACTION_DIAL), DrawerTab.Comms)
-        add(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")), DrawerTab.Comms)
-        add(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), DrawerTab.Comms)
+        add(Intent(Intent.ACTION_SENDTO, "smsto:".toUri()), DrawerTab.Comms)
+        add(Intent(Intent.ACTION_SENDTO, "mailto:".toUri()), DrawerTab.Comms)
         add(main(Intent.CATEGORY_APP_MESSAGING), DrawerTab.Comms)
         add(main(Intent.CATEGORY_APP_EMAIL), DrawerTab.Comms)
         add(main(Intent.CATEGORY_APP_CONTACTS), DrawerTab.Comms)

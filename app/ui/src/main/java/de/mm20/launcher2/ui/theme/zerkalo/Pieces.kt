@@ -222,7 +222,7 @@ fun ZButton(
  * A `[ OK ]` style tag.
  */
 @Composable
-fun ZTag(text: String, color: Color? = null, modifier: Modifier = Modifier) {
+fun ZTag(text: String, modifier: Modifier = Modifier, color: Color? = null) {
     val p = Z.palette
     Text("[ $text ]", style = ZText.body(p), color = color ?: p.ok, modifier = modifier, maxLines = 1)
 }
