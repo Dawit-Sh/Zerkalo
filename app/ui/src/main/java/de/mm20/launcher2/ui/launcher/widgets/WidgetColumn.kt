@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
@@ -43,6 +41,9 @@ import de.mm20.launcher2.ui.locals.LocalSnackbarHostState
 import de.mm20.launcher2.widgets.AppWidget
 import kotlinx.coroutines.launch
 import java.util.UUID
+import de.mm20.launcher2.ui.theme.zerkalo.Z
+import de.mm20.launcher2.ui.theme.zerkalo.ZButton
+import de.mm20.launcher2.ui.theme.zerkalo.ZText
 
 @Composable
 fun WidgetColumn(
@@ -158,11 +159,12 @@ fun WidgetColumn(
                 else R.string.menu_edit_widgets,
             )
 
-            Button(
+            ZButton(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(vertical = 8.dp),
-                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                primary = editMode,
+                minHeight = 44.dp,
                 onClick = {
                     if (!editMode) {
                         onEditModeChange(true)
@@ -173,14 +175,18 @@ fun WidgetColumn(
             ) {
                 Icon(
                     modifier = Modifier
-                        .padding(end = ButtonDefaults.IconSpacing)
-                        .size(ButtonDefaults.IconSize),
+                        .padding(start = 4.dp, end = 8.dp)
+                        .size(18.dp),
                     painter = painterResource(
                         if (editMode) R.drawable.add_20px else R.drawable.edit_20px,
                     ),
                     contentDescription = null,
                 )
-                Text(title)
+                Text(
+                    text = title.uppercase(),
+                    style = ZText.body(Z.palette),
+                    modifier = Modifier.padding(end = 4.dp),
+                )
             }
 
         }

@@ -169,7 +169,7 @@ fun SearchBar(
                         if (value.isEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = if (zp.isTerminal) "type an app, a name, a sum" else "find anything",
+                                    text = if (zp.isTerminal) "type to search" else "find anything",
                                     style = ZText.body(zp).copy(fontSize = 14.sp),
                                     color = zp.muted,
                                     maxLines = 1,

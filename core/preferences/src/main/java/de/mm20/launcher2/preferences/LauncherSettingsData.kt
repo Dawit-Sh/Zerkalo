@@ -159,7 +159,7 @@ data class LauncherSettingsData internal constructor(
     val gesturesLongPress: GestureAction = GestureAction.NoAction,
     val gesturesHomeButton: GestureAction = GestureAction.NoAction,
 
-    val animationsCharging: Boolean = true,
+    val animationsCharging: Boolean = false,
 
     val stateTagsMultiline: Boolean = false,
 

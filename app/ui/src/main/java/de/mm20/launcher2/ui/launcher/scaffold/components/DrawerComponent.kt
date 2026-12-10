@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.launcher.scaffold.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -40,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SearchService
@@ -146,7 +145,6 @@ internal object DrawerComponent : ScaffoldComponent(), KoinComponent {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
                         .padding(bottom = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -158,7 +156,10 @@ internal object DrawerComponent : ScaffoldComponent(), KoinComponent {
                             style = ZText.body(p),
                             color = if (selected) p.onAccent else p.accent,
                             maxLines = 1,
+                            softWrap = false,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier
+                                .weight(1f)
                                 .semantics {
                                     role = Role.Tab
                                     this.selected = selected
@@ -171,13 +172,22 @@ internal object DrawerComponent : ScaffoldComponent(), KoinComponent {
                                     tab = t
                                     gridState.requestScrollToItem(0)
                                 }
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                .padding(horizontal = 4.dp, vertical = 8.dp),
                         )
                     }
                 }
                 ZLine(text = tab.command)
 
                 val columns = LocalGridSettings.current.columnCount
+                // A to Z: the letter sits on the first tile of each letter, so the grid stays
+                // one continuous block instead of a row per letter.
+                val firstOfLetter = remember(shown) {
+                    val seen = HashSet<String>()
+                    shown.mapNotNull { app ->
+                        val l = initialOf(app)
+                        if (seen.add(l)) app.key to l else null
+                    }.toMap()
+                }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     state = gridState,
@@ -199,18 +209,22 @@ internal object DrawerComponent : ScaffoldComponent(), KoinComponent {
                         }
                     }
                     if (tab == DrawerTab.All) {
-                        val groups = shown.groupBy { initialOf(it) }
-                        for ((letter, group) in groups) {
-                            item(span = { GridItemSpan(maxLineSpan) }, key = "h-$letter", contentType = "h") {
-                                Text(
-                                    text = "// $letter",
-                                    style = ZText.small(p),
-                                    color = p.accent,
-                                    modifier = Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
-                                )
-                            }
-                            items(group, key = { it.key }, contentType = { "app" }) {
-                                GridItem(item = it, showLabels = true)
+                        items(shown, key = { it.key }, contentType = { "app" }) { app ->
+                            Box {
+                                GridItem(item = app, showLabels = true)
+                                val letter = firstOfLetter[app.key]
+                                if (letter != null) {
+                                    Text(
+                                        text = letter,
+                                        style = ZText.small(p),
+                                        color = p.onAccent,
+                                        modifier = Modifier
+                                            .align(Alignment.TopStart)
+                                            .padding(start = 2.dp, top = 2.dp)
+                                            .background(p.accent, p.smallShape())
+                                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                                    )
+                                }
                             }
                         }
                     } else {

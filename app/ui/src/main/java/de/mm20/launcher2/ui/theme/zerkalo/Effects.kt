@@ -60,8 +60,8 @@ uniform float2 size;
 uniform float seed;
 uniform float amp;
 uniform float mode;
-uniform half4 colA;
-uniform half4 colB;
+layout(color) uniform half4 colA;
+layout(color) uniform half4 colB;
 
 float hash(float n) { return fract(sin(n * 12.9898 + seed * 78.233) * 43758.5453); }
 

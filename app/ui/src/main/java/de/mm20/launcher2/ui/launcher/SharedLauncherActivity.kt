@@ -129,11 +129,13 @@ abstract class SharedLauncherActivity(
 
         val bottomSheetManager = LauncherBottomSheetManager(this)
 
+        // USER_PRESENT comes from System UI, an app, so the receiver has to be exported.
+        // It is a protected broadcast: other apps can't send it.
         ContextCompat.registerReceiver(
             this,
             unlockReceiver,
             IntentFilter(Intent.ACTION_USER_PRESENT),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
+            ContextCompat.RECEIVER_EXPORTED,
         )
 
         setContent {
@@ -500,20 +502,26 @@ abstract class SharedLauncherActivity(
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != Intent.ACTION_USER_PRESENT) return
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                ZUnlockGlitch.fire()
-            } else {
-                lastUnlock = SystemClock.elapsedRealtime()
-            }
+            lastUnlock = SystemClock.elapsedRealtime()
+            if (hasWindowFocus()) fireUnlockGlitch()
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (lastUnlock != 0L && SystemClock.elapsedRealtime() - lastUnlock < 3000L) {
-            ZUnlockGlitch.fire()
-        }
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) fireUnlockGlitch()
+    }
+
+    /**
+     * The glitch plays once the home screen is really in front after an unlock, a moment
+     * after the system's own unlock animation, so it isn't hidden behind it.
+     */
+    private fun fireUnlockGlitch() {
+        if (lastUnlock == 0L) return
+        val recent = SystemClock.elapsedRealtime() - lastUnlock < 3000L
         lastUnlock = 0L
+        if (!recent) return
+        window.decorView.postDelayed({ ZUnlockGlitch.fire() }, 300L)
     }
 
     override fun onDestroy() {
