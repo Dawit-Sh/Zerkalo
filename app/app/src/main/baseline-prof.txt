@@ -1,0 +1,28 @@
+# Zerkalo baseline profile: the code behind start-up and the main paths (home and its
+# widgets, the widget pages, the drawer, search, icons, settings data) is compiled ahead
+# of time, so these don't start out interpreted. The libraries (Compose and the rest) bring
+# their own profiles, which the build merges in. Settings screens are left out on purpose.
+HSPLde/mm20/launcher2/ui/launcher/**->**(**)**
+HSPLde/mm20/launcher2/ui/theme/**->**(**)**
+HSPLde/mm20/launcher2/ui/component/**->**(**)**
+HSPLde/mm20/launcher2/ui/base/**->**(**)**
+HSPLde/mm20/launcher2/ui/locals/**->**(**)**
+HSPLde/mm20/launcher2/ui/modifier/**->**(**)**
+HSPLde/mm20/launcher2/ui/layout/**->**(**)**
+HSPLde/mm20/launcher2/ui/animation/**->**(**)**
+HSPLde/mm20/launcher2/ui/ktx/**->**(**)**
+HSPLde/mm20/launcher2/ui/common/**->**(**)**
+HSPLde/mm20/launcher2/icons/**->**(**)**
+HSPLde/mm20/launcher2/preferences/**->**(**)**
+HSPLde/mm20/launcher2/widgets/**->**(**)**
+HSPLde/mm20/launcher2/search/**->**(**)**
+HSPLde/mm20/launcher2/applications/**->**(**)**
+HSPLde/mm20/launcher2/services/**->**(**)**
+HSPLde/mm20/launcher2/database/**->**(**)**
+HSPLde/mm20/launcher2/LauncherApplication;->**(**)**
+Lde/mm20/launcher2/ui/launcher/**;
+Lde/mm20/launcher2/ui/theme/**;
+Lde/mm20/launcher2/ui/component/**;
+Lde/mm20/launcher2/icons/**;
+Lde/mm20/launcher2/preferences/**;
+Lde/mm20/launcher2/widgets/**;

@@ -242,33 +242,34 @@ internal class WidgetsComponent(
                         Text(stringResource(R.string.action_done))
                     }
                 }
-            } else
-            // The HUD's own edit bar in place of Material's top app bar.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(p.bg)
-                    .padding(top = insets.calculateTopPadding())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ZHeading(
-                    "edit " + (page?.command ?: "widgets"),
-                    modifier = Modifier.weight(1f),
-                )
-                ZButton(
-                    primary = true,
-                    minHeight = 40.dp,
-                    onClick = {
-                        editMode = false
-                        scope.launch { state.unlock() }
-                    },
+            } else {
+                // The HUD's own edit bar in place of Material's top app bar.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(p.bg)
+                        .padding(top = insets.calculateTopPadding())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        stringResource(R.string.action_done).uppercase(),
-                        style = ZText.body(p),
-                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ZHeading(
+                        "edit " + (page?.command ?: "widgets"),
+                        modifier = Modifier.weight(1f),
                     )
+                    ZButton(
+                        primary = true,
+                        minHeight = 40.dp,
+                        onClick = {
+                            editMode = false
+                            scope.launch { state.unlock() }
+                        },
+                    ) {
+                        Text(
+                            stringResource(R.string.action_done).uppercase(),
+                            style = ZText.body(p),
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        )
+                    }
                 }
             }
         }

@@ -93,6 +93,7 @@ import de.mm20.launcher2.ui.locals.LocalWindowSize
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
+import de.mm20.launcher2.ui.theme.zerkalo.ZScreen
 
 
 abstract class SharedLauncherActivity(
@@ -235,13 +236,14 @@ abstract class SharedLauncherActivity(
 
                         val zPalette = LocalZPalette.current
                         val zLook = LocalZLook.current
+                        val bare = ZScreen.bare
                         OverlayHost(
                             modifier = Modifier
                                 .zBackground(zPalette)
-                                .zCrtOverlay(zPalette, zLook.scanlines, zLook.flicker)
+                                .zCrtOverlay(zPalette, zLook.scanlines && !bare, zLook.flicker && !bare)
                                 .zGlitch(
                                     zPalette,
-                                    enabled = zLook.glitch,
+                                    enabled = zLook.glitch && !bare,
                                     every = null,
                                     mode = 1,
                                     amplitude = 7.dp,

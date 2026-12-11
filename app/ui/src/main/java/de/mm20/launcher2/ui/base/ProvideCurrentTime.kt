@@ -7,11 +7,13 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -23,15 +25,18 @@ import kotlin.math.max
 
 
 /**
- * Provide the current time (in millis) to the LocalTime composition local.
- * The time is updated every second.
+ * Provide the current time (in millis) to the LocalTime composition local, to the minute,
+ * so its readers recompose once a minute. The second-by-second time is in [LocalSecondsTime],
+ * a state only the few things that show seconds read (only they redraw each second).
+ * Both stop while the launcher isn't in front.
  */
 @Composable
 fun ProvideCurrentTime(content: @Composable () -> Unit) {
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var time by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val seconds = remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val time by remember { derivedStateOf { seconds.longValue / 60_000L * 60_000L } }
 
     LaunchedEffect(null) {
         val handler = Handler(Looper.getMainLooper())
@@ -39,7 +44,7 @@ fun ProvideCurrentTime(content: @Composable () -> Unit) {
             override fun run() {
                 val dateTime = Instant.now().atZone(ZoneId.systemDefault())
 
-                time = dateTime.toEpochSecond() * 1000
+                seconds.longValue = dateTime.toEpochSecond() * 1000
 
                 val millis = dateTime.nano / 1000000L
                 var next = 1000L - millis
@@ -61,8 +66,12 @@ fun ProvideCurrentTime(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalTime provides time,
+        LocalSecondsTime provides seconds,
         content = content
     )
 }
 
 val LocalTime = compositionLocalOf { System.currentTimeMillis() }
+
+/** The current time, updated every second: read it only where seconds are shown. */
+val LocalSecondsTime = staticCompositionLocalOf<LongState> { mutableLongStateOf(System.currentTimeMillis()) }

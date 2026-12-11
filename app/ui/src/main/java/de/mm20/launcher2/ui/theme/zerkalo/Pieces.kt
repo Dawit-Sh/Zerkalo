@@ -228,18 +228,19 @@ fun ZTag(text: String, modifier: Modifier = Modifier, color: Color? = null) {
 }
 
 /**
- * A solid block cursor that blinks once a second. Only redraws itself, never recomposes
- * its parent.
+ * A solid block cursor. It blinks three times when it appears, then stays lit, so an idle
+ * screen has nothing to redraw. Only redraws itself, never recomposes its parent.
  */
 @Composable
 fun ZCursor(modifier: Modifier = Modifier, color: Color? = null, width: Dp = 9.dp, height: Dp = 16.dp) {
     val p = Z.palette
     var on by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        while (true) {
+        repeat(6) {
             delay(500)
             on = !on
         }
+        on = true
     }
     val c = color ?: p.accent
     Box(

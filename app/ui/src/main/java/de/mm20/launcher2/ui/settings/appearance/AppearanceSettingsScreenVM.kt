@@ -15,5 +15,6 @@ class AppearanceSettingsScreenVM : ViewModel(), KoinComponent {
     fun setScanlines(enabled: Boolean) = zerkaloSettings.setScanlines(enabled)
     fun setFlicker(enabled: Boolean) = zerkaloSettings.setFlicker(enabled)
     fun setGlitch(enabled: Boolean) = zerkaloSettings.setGlitch(enabled)
+    fun setEffectsAutoOff(enabled: Boolean) = zerkaloSettings.setEffectsAutoOff(enabled)
     fun setTintIcons(enabled: Boolean) = zerkaloSettings.setTintIcons(enabled)
 }

@@ -58,6 +58,7 @@ import de.mm20.launcher2.preferences.ClockWidgetColors
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.base.LocalSecondsTime
 import de.mm20.launcher2.ui.base.LocalTime
 import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
@@ -299,11 +300,15 @@ fun Clock(
     compact: Boolean,
     darkColors: Boolean = false
 ) {
-    val time = LocalTime.current
+    val minuteTime = LocalTime.current
+    val secondsTime = LocalSecondsTime.current
     val timeFormat = LocalTimeFormat.current
     val context = LocalContext.current
     val clockSettings: ClockWidgetSettings = koinInject()
     val showSeconds by clockSettings.showSeconds.collectAsState(initial = false)
+    // Only a clock that shows seconds reads the second-by-second time (so only it redraws
+    // each second); the HUD clock reads it in its seconds text alone.
+    val time = if (showSeconds && style !is ClockWidgetStyle.Hud) secondsTime.longValue else minuteTime
     val monospaced by clockSettings.monospaced.collectAsState(initial = false)
     val useThemeColor by clockSettings.useThemeColor.collectAsState(initial = false)
 
@@ -372,7 +377,8 @@ fun Clock(
         is ClockWidgetStyle.Custom -> CustomClock(style, compact, useThemeColor, darkColors)
         is ClockWidgetStyle.Empty -> {}
         is ClockWidgetStyle.Hud -> HudClock(
-            time = time,
+            time = minuteTime,
+            seconds = secondsTime,
             twentyFourHours = isTwentyFourHours,
         )
         else -> {}

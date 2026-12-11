@@ -76,7 +76,7 @@ fun HudVitals() {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 vitals = withContext(Dispatchers.IO) { readVitals(context) }
-                delay(5000)
+                delay(10_000)
             }
         }
     }

@@ -38,6 +38,9 @@ import de.mm20.launcher2.ui.theme.zerkalo.ZHeading
 import de.mm20.launcher2.ui.theme.zerkalo.ZText
 import de.mm20.launcher2.widgets.MusicWidget
 import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 private val Levels = intArrayOf(6, 12, 18, 22, 14, 8, 16, 22, 20, 10, 6, 14, 18, 22, 12, 8, 20, 16, 10, 22, 14, 6, 18, 12, 20, 8)
 
@@ -130,17 +133,20 @@ fun NowPlayingWidget(widget: MusicWidget) {
 
 /**
  * The bars step four times a second while playing and stop when paused, so the screen only
- * redraws this small strip, and only while music plays.
+ * redraws this small strip, and only while music plays and the launcher is in front.
  */
 @Composable
 private fun LevelMeter(playing: Boolean, modifier: Modifier = Modifier) {
     val p = Z.palette
+    val lifecycleOwner = LocalLifecycleOwner.current
     var phase by remember { mutableIntStateOf(0) }
     if (playing) {
-        LaunchedEffect(Unit) {
-            while (true) {
-                delay(250)
-                phase++
+        LaunchedEffect(lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(250)
+                    phase++
+                }
             }
         }
     }

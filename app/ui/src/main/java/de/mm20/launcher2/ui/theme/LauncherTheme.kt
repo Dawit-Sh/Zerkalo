@@ -15,6 +15,7 @@ import de.mm20.launcher2.ui.theme.zerkalo.LocalZPalette
 import de.mm20.launcher2.ui.theme.zerkalo.colorScheme
 import de.mm20.launcher2.ui.theme.zerkalo.materialShapes
 import de.mm20.launcher2.ui.theme.zerkalo.paletteOf
+import de.mm20.launcher2.ui.theme.zerkalo.rememberEffectsAllowed
 import de.mm20.launcher2.ui.theme.zerkalo.typography
 import org.koin.compose.koinInject
 
@@ -29,7 +30,13 @@ fun LauncherTheme(
     val zerkaloSettings: ZerkaloSettings = koinInject()
     val look by remember { zerkaloSettings.look }.collectAsState(null)
 
-    val currentLook = look ?: return
+    val savedLook = look ?: return
+    // Battery saver, or a low battery off the charger, turns the screen effects off.
+    val effectsAllowed = rememberEffectsAllowed(savedLook.effectsAutoOff)
+    val currentLook = remember(savedLook, effectsAllowed) {
+        if (effectsAllowed) savedLook
+        else savedLook.copy(scanlines = false, flicker = false, glitch = false)
+    }
     val palette = paletteOf(currentLook.theme)
 
     val colorScheme = remember(palette) { palette.colorScheme() }

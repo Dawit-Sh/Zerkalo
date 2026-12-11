@@ -1,16 +1,26 @@
 package de.mm20.launcher2.ui.theme.zerkalo
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.keyframes
+import android.os.BatteryManager
+import android.os.PowerManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.awaitCancellation
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
@@ -27,6 +37,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.random.Random
+import android.app.ActivityManager
+import android.os.Build
 
 /**
  * Scanlines, vignette and the CRT flicker in one AGSL pass, drawn over the screen.
@@ -127,32 +139,43 @@ fun Modifier.zBackground(p: ZPalette): Modifier = drawWithCache {
 }
 
 /**
- * Scanlines, vignette and flicker over the content. Draws nothing extra when all are off.
- * The flicker is a short dip every few seconds, so the screen is idle in between (no
- * frames are drawn while nothing changes).
+ * Scanlines, vignette and flicker over the content, in one shader pass that rides along with
+ * frames drawn anyway: it never causes a frame by itself. The flicker is a dip of three
+ * steps every 20 to 40 seconds, only while the launcher is in front, so between dips the
+ * screen stays idle.
  */
 fun Modifier.zCrtOverlay(p: ZPalette, scanlines: Boolean, flicker: Boolean): Modifier = composed {
     if (!scanlines && !flicker) return@composed this
     var flickerAlpha by remember { mutableFloatStateOf(0f) }
     if (flicker) {
-        LaunchedEffect(Unit) {
-            val anim = Animatable(0f)
-            while (true) {
-                delay(3400L - 220L)
-                anim.snapTo(0f)
-                anim.animateTo(0f, keyframes {
-                    durationMillis = 220
-                    0.03f at 40 using LinearEasing
-                    0.07f at 110 using LinearEasing
-                    0.02f at 170 using LinearEasing
-                }) { flickerAlpha = value }
-                flickerAlpha = 0f
+        val lifecycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                try {
+                    while (true) {
+                        delay(Random.nextLong(20_000L, 40_000L))
+                        for (a in FlickerSteps) {
+                            flickerAlpha = a
+                            delay(60L)
+                        }
+                        flickerAlpha = 0f
+                    }
+                } finally {
+                    flickerAlpha = 0f
+                }
             }
         }
     }
     val shader = remember { RuntimeShader(CrtShader) }
     val brush = remember(shader) { ShaderBrush(shader) }
     this.drawWithCache {
+        if (!scanlines) {
+            // Flicker only: nothing to draw between dips.
+            return@drawWithCache onDrawWithContent {
+                drawContent()
+                if (flickerAlpha > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = flickerAlpha))
+            }
+        }
         val period = 3.dp.toPx()
         val dark = 1.dp.toPx()
         onDrawWithContent {
@@ -169,8 +192,9 @@ fun Modifier.zCrtOverlay(p: ZPalette, scanlines: Boolean, flicker: Boolean): Mod
 }
 
 /**
- * Glitch bursts on this element. [every] is the time between bursts in ms; null means only
- * on [trigger] events. Between bursts the element draws normally, with no extra layer.
+ * Glitch bursts on this element. [every] is the average time between bursts in ms (each gap
+ * is a random 60 to 140% of it); null means only on [trigger] events. Bursts run only while
+ * the launcher is in front. Between bursts the element draws normally, with no extra layer.
  */
 fun Modifier.zGlitch(
     p: ZPalette,
@@ -192,10 +216,17 @@ fun Modifier.zGlitch(
         seed = -1f
     }
     if (every != null) {
-        LaunchedEffect(every) {
-            while (true) {
-                delay(every - 280L)
-                burst(4, 70L)
+        val lifecycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(every, lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                try {
+                    while (true) {
+                        delay((every * Random.nextDouble(0.6, 1.4)).toLong())
+                        burst(4, 70L)
+                    }
+                } finally {
+                    seed = -1f
+                }
             }
         }
     }
@@ -219,6 +250,95 @@ fun Modifier.zGlitch(
                 .asComposeRenderEffect()
         }
     }
+}
+
+private val FlickerSteps = floatArrayOf(0.03f, 0.07f, 0.02f)
+
+/**
+ * False while battery saver is on, or the battery is at 20% or less and not charging, or on a
+ * phone too slow for them (see [isSlowPhone]): the screen effects then turn themselves off. Checked whenever the launcher comes to the front
+ * and when Android says battery saver, the charger or the low battery state changed; no
+ * polling, and nothing registered while the launcher is in the background.
+ */
+@Composable
+fun rememberEffectsAllowed(autoOff: Boolean): Boolean {
+    if (!autoOff) return true
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var allowed by remember { mutableStateOf(effectsAllowedNow(context)) }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            allowed = effectsAllowedNow(context)
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(c: Context?, intent: Intent?) {
+                    allowed = effectsAllowedNow(context)
+                }
+            }
+            val filter = IntentFilter().apply {
+                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+                addAction(Intent.ACTION_BATTERY_LOW)
+                addAction(Intent.ACTION_BATTERY_OKAY)
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
+            }
+            // All sent by the system itself, so the receiver needn't be exported.
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            try {
+                awaitCancellation()
+            } finally {
+                context.unregisterReceiver(receiver)
+            }
+        }
+    }
+    return allowed
+}
+
+private fun effectsAllowedNow(context: Context): Boolean {
+    if (isSlowPhone(context)) return false
+    val power = context.getSystemService(PowerManager::class.java)
+    if (power?.isPowerSaveMode == true) return false
+    val battery = context.getSystemService(BatteryManager::class.java) ?: return true
+    if (battery.isCharging) return true
+    val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    return level !in 0..20
+}
+
+@Volatile
+private var slowPhone: Boolean? = null
+
+/**
+ * A phone Android marks as low on memory, one running a 32-bit only system (such as the
+ * Galaxy A13), or one with less than about 4.5 GB of memory (4 GB phones report about 3.6).
+ * Worked out once: none of it changes while the launcher runs.
+ */
+private fun isSlowPhone(context: Context): Boolean {
+    slowPhone?.let { return it }
+    val activities = context.getSystemService(ActivityManager::class.java)
+    val slow = when {
+        activities == null -> false
+        activities.isLowRamDevice -> true
+        Build.SUPPORTED_64_BIT_ABIS.isEmpty() -> true
+        else -> {
+            val memory = ActivityManager.MemoryInfo()
+            activities.getMemoryInfo(memory)
+            memory.totalMem in 1 until SlowPhoneMemory
+        }
+    }
+    slowPhone = slow
+    return slow
+}
+
+private const val SlowPhoneMemory = 4_500L * 1024 * 1024
+
+/**
+ * What the screen shows right now, for the effects drawn over all of it.
+ */
+object ZScreen {
+    /**
+     * True while a side widget page is on screen. Its app widgets are drawn as Android draws
+     * them, so the scanlines, flicker and glitch stay off there.
+     */
+    var bare by mutableStateOf(false)
 }
 
 /**

@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.LongState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +44,7 @@ import java.util.Locale
 @Composable
 fun HudClock(
     time: Long,
+    seconds: LongState,
     twentyFourHours: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -54,7 +58,6 @@ fun HudClock(
     val hourMinute = remember(twentyFourHours) {
         SimpleDateFormat(if (twentyFourHours) "H:mm" else "h:mm", Locale.getDefault())
     }
-    val seconds = remember { SimpleDateFormat("ss", Locale.getDefault()) }
     val amPm = remember { SimpleDateFormat("a", Locale.US) }
     val date = remember { SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault()) }
 
@@ -96,7 +99,7 @@ fun HudClock(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
-                modifier = Modifier.zGlitch(p, enabled = look.glitch, every = 4200L, mode = 0)
+                modifier = Modifier.zGlitch(p, enabled = look.glitch, every = 12_000L, mode = 0)
             ) {
                 Text(timeText, style = bigStyle, maxLines = 1, softWrap = false)
             }
@@ -127,7 +130,7 @@ fun HudClock(
                                 .padding(horizontal = 6.dp, vertical = 1.dp),
                         )
                     }
-                    Text(":${seconds.format(time)}", style = body, color = p.muted)
+                    HudSeconds(seconds, body, p.muted)
                 }
             }
         }
@@ -148,4 +151,19 @@ fun HudClock(
             }
         }
     }
+}
+
+/**
+ * The seconds, in their own small scope and layer: the only part of home that changes every
+ * second, so a tick redraws just this.
+ */
+@Composable
+private fun HudSeconds(seconds: LongState, style: TextStyle, color: Color) {
+    val format = remember { SimpleDateFormat("ss", Locale.getDefault()) }
+    Text(
+        ":" + format.format(seconds.longValue),
+        style = style,
+        color = color,
+        modifier = Modifier.graphicsLayer(),
+    )
 }

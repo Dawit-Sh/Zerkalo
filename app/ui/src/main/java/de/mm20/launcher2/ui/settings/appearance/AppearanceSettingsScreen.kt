@@ -10,6 +10,9 @@ import de.mm20.launcher2.preferences.ZerkaloTheme
 import de.mm20.launcher2.preferences.ui.ZerkaloLook
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
+import de.mm20.launcher2.ui.component.preferences.Preference
+import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.iconcheck.IconCheckRoute
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
@@ -26,6 +29,7 @@ data object AppearanceSettingsRoute: NavKey
 fun AppearanceSettingsScreen() {
     val viewModel: AppearanceSettingsScreenVM = viewModel()
     val look by viewModel.look.collectAsStateWithLifecycle(ZerkaloLook())
+    val backStack = LocalBackStack.current
 
     PreferenceScreen(title = stringResource(id = R.string.preference_screen_appearance)) {
         item {
@@ -49,6 +53,13 @@ fun AppearanceSettingsScreen() {
                     icon = R.drawable.apps_24px,
                     value = look.tintIcons,
                     onValueChanged = { viewModel.setTintIcons(it) },
+                )
+                Preference(
+                    title = stringResource(R.string.zerkalo_icon_check),
+                    summary = stringResource(R.string.zerkalo_icon_check_summary),
+                    icon = R.drawable.check_circle_24px,
+                    enabled = look.tintIcons,
+                    onClick = { backStack.add(IconCheckRoute) },
                 )
             }
         }
@@ -75,6 +86,13 @@ fun AppearanceSettingsScreen() {
                     icon = R.drawable.auto_awesome_24dp,
                     value = look.glitch,
                     onValueChanged = { viewModel.setGlitch(it) },
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.zerkalo_effects_auto_off),
+                    summary = stringResource(R.string.zerkalo_effects_auto_off_summary),
+                    icon = R.drawable.battery_2_bar_24px,
+                    value = look.effectsAutoOff,
+                    onValueChanged = { viewModel.setEffectsAutoOff(it) },
                 )
             }
         }

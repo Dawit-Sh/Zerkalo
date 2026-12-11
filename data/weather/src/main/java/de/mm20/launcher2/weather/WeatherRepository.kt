@@ -24,7 +24,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.time.Duration
 import java.util.*
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 interface WeatherRepository {
     fun getActiveProvider(): Flow<WeatherProviderInfo?>
@@ -80,8 +80,16 @@ internal class WeatherRepositoryImpl(
         scope.launch {
             settings.collectLatest {
                 val provider =  WeatherProvider.getInstance(it.provider)
+                // Zerkalo: at most every two hours, only online and not on a low battery.
+                val interval = maxOf(provider.getUpdateInterval(), Duration.ofHours(2).toMillis())
                 val weatherRequest =
-                    PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(provider.getUpdateInterval()))
+                    PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(interval))
+                        .setConstraints(
+                            Constraints.Builder()
+                                .setRequiredNetworkType(NetworkType.CONNECTED)
+                                .setRequiresBatteryNotLow(true)
+                                .build()
+                        )
                         .build()
                 WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                     "weather",
@@ -136,6 +144,11 @@ internal class WeatherRepositoryImpl(
     private fun requestUpdate() {
         val weatherRequest = OneTimeWorkRequestBuilder<WeatherUpdateWorker>()
             .addTag("weather")
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            )
             .build()
         WorkManager.getInstance(context).enqueue(weatherRequest)
     }
@@ -253,8 +266,11 @@ class WeatherUpdateWorker(
     }
 
     @OptIn(FlowPreview::class)
+    // Zerkalo: Android's last known location comes back at once; a fresh fix is waited for
+    // at most 45 seconds (it was 10 minutes, all of it holding a wakelock), then the last
+    // location the weather used.
     private suspend fun getLastKnownLocation(): LatLon? = locationProvider.getLocation(skipCache = true)
-        .timeout(10.minutes)
+        .timeout(45.seconds)
         .firstOrNull()
         .or { locationProvider.lastCachedLocation }
         ?.let { LatLon(it.latitude, it.longitude) }
