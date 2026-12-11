@@ -45,6 +45,8 @@ import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.settings.about.AboutSettingsRoute
 import de.mm20.launcher2.ui.settings.about.AboutSettingsScreen
 import de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute
+import de.mm20.launcher2.ui.settings.iconcheck.IconCheckRoute
+import de.mm20.launcher2.ui.settings.iconcheck.IconCheckScreen
 import de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsScreen
 import de.mm20.launcher2.ui.settings.appearance.ExportThemeSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.ExportThemeSettingsScreen
@@ -173,6 +175,9 @@ class SettingsActivity : BaseActivity() {
         val entryProvider = entryProvider {
             entry<MainRoute> {
                 MainSettingsScreen()
+            }
+            entry<IconCheckRoute> {
+                IconCheckScreen()
             }
             entry<AppearanceSettingsRoute> {
                 AppearanceSettingsScreen()

@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class IconService(
     val context: Context,
@@ -66,6 +67,13 @@ class IconService(
 
     private val appReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            // An updated app may have a new icon: check it again next time it's drawn.
+            intent?.data?.schemeSpecificPart?.let { packageName ->
+                for (key in cache.snapshot().keys) {
+                    if (key.contains(packageName)) cache.remove(key)
+                }
+                IconCheck.forget(packageName)
+            }
             requestIconPackListUpdate()
         }
     }
@@ -179,7 +187,10 @@ class IconService(
             icon = provs.getFirstIcon(searchable, size)
 
             if (icon != null) {
-                icon = icon.transform(transforms)
+                val found = icon
+                icon = withContext(IconCheck.Request(searchable.key, searchable.label)) {
+                    found.transform(transforms)
+                }
 
                 cache.put(searchable.key + customIcon.hashCode() + providers.hashCode() + transformations.hashCode(), icon)
             }
@@ -238,7 +249,7 @@ class IconService(
         }
         if (customIcon is ForceThemedIcon) {
             return listOf(
-                ForceThemedIconTransformation()
+                ForceThemedIconTransformation(checked = false)
             )
         }
         if (customIcon is UnmodifiedSystemDefaultIcon) {
