@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.component.weather
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.State
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.animateColorAsState
@@ -475,6 +477,24 @@ fun AnimatedWeatherIconTestPanel() {
 
 }
 
+/**
+ * Whether falling rain, hail and snow may move. Zerkalo's side pages stay composed while
+ * they're off screen and set this to false then, so an icon there holds still.
+ */
+val LocalWeatherIconMotion = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(true) }
+
+@Composable
+private fun falling(periodMs: Int): Float {
+    if (!LocalWeatherIconMotion.current.value) return 0.5f
+    val anim = rememberInfiniteTransition()
+    val progress by anim.animateFloat(
+        initialValue = 0f, targetValue = 1f, animationSpec = InfiniteRepeatableSpec(
+            tween(periodMs, easing = LinearEasing)
+        )
+    )
+    return progress
+}
+
 @Composable
 private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
 
@@ -487,12 +507,7 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
         Crossfade(icon) {
             when (it) {
                 WeatherIcon.LightRain, WeatherIcon.Rain -> {
-                    val anim = rememberInfiniteTransition()
-                    val animProgress by anim.animateFloat(
-                        initialValue = 0f, targetValue = 1f, animationSpec = InfiniteRepeatableSpec(
-                            tween(300, easing = LinearEasing)
-                        )
-                    )
+                    val animProgress = falling(300)
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
@@ -504,12 +519,7 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                 }
 
                 WeatherIcon.Hail -> {
-                    val anim = rememberInfiniteTransition()
-                    val animProgress by anim.animateFloat(
-                        initialValue = 0f, targetValue = 1f, animationSpec = InfiniteRepeatableSpec(
-                            tween(300, easing = LinearEasing)
-                        )
-                    )
+                    val animProgress = falling(300)
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
@@ -521,12 +531,7 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                 }
 
                 WeatherIcon.Snow -> {
-                    val anim = rememberInfiniteTransition()
-                    val animProgress by anim.animateFloat(
-                        initialValue = 0f, targetValue = 1f, animationSpec = InfiniteRepeatableSpec(
-                            tween(1000, easing = LinearEasing)
-                        )
-                    )
+                    val animProgress = falling(1000)
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
@@ -542,12 +547,7 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
 
                 WeatherIcon.HeavyRain,
                 WeatherIcon.Thunderstorm -> {
-                    val anim = rememberInfiniteTransition()
-                    val animProgress by anim.animateFloat(
-                        initialValue = 0f, targetValue = 1f, animationSpec = InfiniteRepeatableSpec(
-                            tween(300, easing = LinearEasing)
-                        )
-                    )
+                    val animProgress = falling(300)
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
@@ -559,12 +559,7 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                 }
 
                 WeatherIcon.Sleet -> {
-                    val anim = rememberInfiniteTransition()
-                    val animProgress by anim.animateFloat(
-                        initialValue = 0f, targetValue = 1f, animationSpec = InfiniteRepeatableSpec(
-                            tween(300, easing = LinearEasing)
-                        )
-                    )
+                    val animProgress = falling(300)
                     Icon(
                         modifier = Modifier
                             .size(32.dp)

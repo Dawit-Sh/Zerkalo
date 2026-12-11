@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +70,8 @@ import de.mm20.launcher2.ui.launcher.sheets.WidgetPickerSheet
 import de.mm20.launcher2.ui.launcher.widgets.WidgetGridMath.Span
 import de.mm20.launcher2.ui.launcher.widgets.external.AppWidget
 import de.mm20.launcher2.ui.launcher.widgets.external.AppWidgetHost
+import de.mm20.launcher2.ui.launcher.widgets.side.SideAddKey
+import de.mm20.launcher2.ui.launcher.widgets.side.SideWidget
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 import de.mm20.launcher2.ui.locals.LocalSnackbarHostState
 import de.mm20.launcher2.widgets.AppWidget
@@ -111,7 +112,8 @@ fun WidgetGrid(
         factory = WidgetsVM.Factory(page.parentId),
     )
     val widgets by viewModel.widgets.collectAsState()
-    val onWallpaper = if (LocalPreferDarkContentOverWallpaper.current) Color.Black else Color.White
+    // The page is a dark room in the wallpaper's colours (see SideTheme).
+    val onWallpaper = MaterialTheme.colorScheme.onSurface
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val cellWidth = maxWidth.value / WidgetGridMath.Columns
@@ -248,14 +250,10 @@ fun WidgetGrid(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilledTonalButton(onClick = { onPickerOpenChange(true) }) {
-                    Icon(
-                        painterResource(R.drawable.add_20px),
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp),
-                    )
-                    Text(stringResource(R.string.widget_add_widget))
-                }
+                SideAddKey(
+                    label = stringResource(R.string.widget_add_widget),
+                    onClick = { onPickerOpenChange(true) },
+                )
                 if (!editMode && widgets.isNotEmpty()) {
                     TextButton(onClick = { onEditModeChange(true) }) {
                         Text(stringResource(R.string.menu_edit_widgets), color = onWallpaper)
@@ -404,14 +402,10 @@ private fun GridCard(
                     .clip(shape),
                 onWidgetUpdate = onUpdate,
                 onWidgetRemove = onRemove,
+                onLightBackground = false,
             )
         } else {
-            WidgetItem(
-                widget = widget,
-                onWidgetUpdate = onUpdate,
-                onWidgetRemove = onRemove,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            SideWidget(widget = widget, modifier = Modifier.fillMaxWidth())
         }
         if (editMode) {
             // Over the widget, so its own touches don't get in the way of moving it.
@@ -584,6 +578,7 @@ internal fun BareAppWidget(
     modifier: Modifier = Modifier,
     onWidgetUpdate: (Widget) -> Unit,
     onWidgetRemove: () -> Unit,
+    onLightBackground: Boolean = LocalPreferDarkContentOverWallpaper.current,
 ) {
     val context = LocalContext.current
     val info = remember(widget.config.widgetId) {
@@ -600,6 +595,6 @@ internal fun BareAppWidget(
         modifier = modifier,
         borderless = true,
         useThemeColors = false,
-        onLightBackground = LocalPreferDarkContentOverWallpaper.current,
+        onLightBackground = onLightBackground,
     )
 }

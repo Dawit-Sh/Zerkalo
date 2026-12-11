@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.widgets.hud
 
+import de.mm20.launcher2.ui.launcher.widgets.side.LocalSidePageShown
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -72,7 +73,10 @@ fun HudVitals() {
     val lifecycleOwner = LocalLifecycleOwner.current
     var vitals by remember { mutableStateOf<Vitals?>(null) }
 
-    LaunchedEffect(Unit) {
+    // On a side page it stays composed while you're on home; it reads nothing until it's shown.
+    val shown by LocalSidePageShown.current
+    LaunchedEffect(shown) {
+        if (!shown) return@LaunchedEffect
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 vitals = withContext(Dispatchers.IO) { readVitals(context) }

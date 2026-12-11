@@ -59,6 +59,20 @@ import de.mm20.launcher2.ui.theme.zerkalo.ZButton
 import de.mm20.launcher2.ui.theme.zerkalo.ZHeading
 import de.mm20.launcher2.ui.theme.zerkalo.ZText
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import de.mm20.launcher2.ui.launcher.widgets.side.LocalSidePageShown
+import de.mm20.launcher2.ui.component.weather.LocalWeatherIconMotion
+import de.mm20.launcher2.ui.launcher.widgets.side.SidePageDots
+import de.mm20.launcher2.ui.launcher.widgets.side.SideTheme
+import de.mm20.launcher2.ui.launcher.widgets.side.sideRoom
 import androidx.compose.runtime.DisposableEffect
 import de.mm20.launcher2.ui.theme.zerkalo.ZScreen
 
@@ -86,6 +100,12 @@ internal class WidgetsComponent(
 
     private val scrollState = ScrollState(0)
 
+    private val page = WidgetPage.of(target)
+    private val sidePage = page == WidgetPage.Left || page == WidgetPage.Right
+
+    // The side pages draw their own room behind them (see SidePage).
+    override val drawBackground: Boolean = !sidePage
+
     override val isAtTop: State<Boolean?> = derivedStateOf {
         !scrollState.canScrollBackward
     }
@@ -103,27 +123,82 @@ internal class WidgetsComponent(
         insets: PaddingValues,
         state: LauncherScaffoldState
     ) {
+        if (sidePage) {
+            SidePage(modifier, insets, state)
+        } else {
+            Content(modifier, insets, state, bottomRoom = 0.dp)
+        }
+    }
+
+    /**
+     * A side page's frame: the room in the wallpaper's colours behind it, the colour washing
+     * in from the edge it was swiped from, the page dots, and the "is it on screen" signal
+     * the things that move on it check.
+     */
+    @Composable
+    private fun SidePage(
+        modifier: Modifier,
+        insets: PaddingValues,
+        state: LauncherScaffoldState,
+    ) {
+        val shownState = remember(state) {
+            derivedStateOf { state.currentComponent === this && state.currentProgress >= 0.5f }
+        }
+        val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+        val liveState = remember(shownState, lifecycleState) {
+            derivedStateOf { shownState.value && lifecycleState.value.isAtLeast(Lifecycle.State.RESUMED) }
+        }
+        // Nothing of the HUD's screen effects over app widgets while this page shows.
+        // The value this effect started with: by the time it's disposed the state has moved on.
+        val shown = shownState.value
+        DisposableEffect(shown) {
+            if (shown) ZScreen.bare = true
+            onDispose { if (shown) ZScreen.bare = false }
+        }
+        // 0 while the page is away; 0 to 1 in 200 ms as soon as it starts coming in.
+        val wash = remember { Animatable(0f) }
+        val away by remember(state) {
+            derivedStateOf { state.currentComponent !== this || state.currentProgress <= 0.01f }
+        }
+        LaunchedEffect(away) {
+            if (away) wash.snapTo(0f) else wash.animateTo(1f, tween(200))
+        }
+
+        SideTheme {
+            val scheme = MaterialTheme.colorScheme
+            CompositionLocalProvider(
+                LocalSidePageShown provides liveState,
+                LocalWeatherIconMotion provides liveState,
+            ) {
+                Box(modifier = modifier.sideRoom(scheme, fromStart = page == WidgetPage.Left) { wash.value }) {
+                    Content(Modifier.fillMaxSize(), insets, state, bottomRoom = 28.dp)
+                    SidePageDots(
+                        current = if (page == WidgetPage.Left) 0 else 2,
+                        // insets carry the search bar and the navigation bar, so the dots
+                        // sit just above whichever is lowest on screen.
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = insets.calculateBottomPadding() + 8.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Content(
+        modifier: Modifier,
+        insets: PaddingValues,
+        state: LauncherScaffoldState,
+        bottomRoom: Dp,
+    ) {
         var editMode by rememberSaveable { mutableStateOf(false) }
         var picker by rememberSaveable { mutableStateOf(false) }
-        val page = remember { WidgetPage.of(target) }
         // Where the widgets sit on screen, so a long press outside them (empty space) can
         // open the picker. Kept out of Compose state: it changes on every scroll frame.
         val bounds = remember { FloatArray(4) }
-        val sidePage = page == WidgetPage.Left || page == WidgetPage.Right
         // The side pages' widgets, by where they are on screen.
         val widgetBounds = remember { HashMap<UUID, Rect>() }
-        if (sidePage) {
-            // Nothing of the HUD's screen effects over app widgets while this page shows.
-            val shownState = remember(state) {
-                derivedStateOf { state.currentComponent === this && state.currentProgress >= 0.5f }
-            }
-            // The value this effect started with: by the time it's disposed the state has moved on.
-            val shown = shownState.value
-            DisposableEffect(shown) {
-                if (shown) ZScreen.bare = true
-                onDispose { if (shown) ZScreen.bare = false }
-            }
-        }
 
         val scope = rememberCoroutineScope()
         val topPadding by animateDpAsState(if (editMode) 64.dp else 0.dp)
@@ -168,11 +243,12 @@ internal class WidgetsComponent(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 8.dp)
                 .padding(top = topPadding)
-                .padding(insets),
+                .padding(insets)
+                .padding(bottom = bottomRoom),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (sidePage) {
-                // A plain page until its look is picked: widgets as Android draws them.
+            if (sidePage && page != null) {
+                // Widgets as Android draws them, on the room in the wallpaper's colours.
                 WidgetGrid(
                     page = page,
                     editMode = editMode,
