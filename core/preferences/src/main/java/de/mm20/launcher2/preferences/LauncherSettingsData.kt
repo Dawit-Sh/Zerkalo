@@ -11,7 +11,7 @@ import java.util.UUID
 @Serializable
 @ConsistentCopyVisibility
 data class LauncherSettingsData internal constructor(
-    val schemaVersion: Int = 6,
+    val schemaVersion: Int = 7,
 
     val uiColorScheme: ColorScheme = ColorScheme.System,
     @Serializable(with = UUIDSerializer::class)
@@ -152,8 +152,9 @@ data class LauncherSettingsData internal constructor(
     val widgetScreenCount: Int = 1,
 
     val gesturesSwipeDown: GestureAction = GestureAction.Search,
-    val gesturesSwipeLeft: GestureAction = GestureAction.NoAction,
-    val gesturesSwipeRight: GestureAction = GestureAction.NoAction,
+    // Zerkalo: the widget pages either side of home (finger left: the right page; finger right: the left page)
+    val gesturesSwipeLeft: GestureAction = GestureAction.Widgets(WidgetScreenTarget.Widgets3),
+    val gesturesSwipeRight: GestureAction = GestureAction.Widgets(WidgetScreenTarget.Widgets2),
     val gesturesSwipeUp: GestureAction = GestureAction.Drawer,
     val gesturesDoubleTap: GestureAction = GestureAction.ScreenLock,
     val gesturesLongPress: GestureAction = GestureAction.NoAction,
@@ -232,6 +233,8 @@ data class LauncherSettingsData internal constructor(
     val zerkaloFlicker: Boolean = true,
     val zerkaloGlitch: Boolean = true,
     val zerkaloTintIcons: Boolean = true,
+    // Effects turn themselves off in battery saver and under 20% battery
+    val zerkaloEffectsAutoOff: Boolean = true,
 
 
     ) {

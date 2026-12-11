@@ -1,7 +1,9 @@
 package de.mm20.launcher2.ui.launcher.widgets
 
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -51,6 +53,9 @@ fun WidgetColumn(
     editMode: Boolean = false,
     onEditModeChange: (Boolean) -> Unit,
     parentId: String,
+    // Hoisted by the widget pages, so a long press on the page can open the picker too.
+    pickerOpen: Boolean? = null,
+    onPickerOpenChange: (Boolean) -> Unit = {},
 ) {
 
     val context = LocalContext.current
@@ -61,15 +66,29 @@ fun WidgetColumn(
     )
     val snackbarHostState = LocalSnackbarHostState.current
 
-    var addNewWidget by rememberSaveable { mutableStateOf(false) }
+    var ownPicker by rememberSaveable { mutableStateOf(false) }
+    val addNewWidget = pickerOpen ?: ownPicker
+    val setPicker: (Boolean) -> Unit = {
+        if (pickerOpen != null) onPickerOpenChange(it) else ownPicker = it
+    }
+    val page = remember(parentId) { WidgetPage.of(parentId) }
+    val sidePage = page == WidgetPage.Left || page == WidgetPage.Right
 
 
     Column(
         modifier = modifier.fillMaxWidth(),
     ) {
         val scope = rememberCoroutineScope()
+        val widgets by viewModel.widgets.collectAsState()
+        if (sidePage && widgets.isEmpty() && !editMode) {
+            Text(
+                text = "> nothing on this page yet. long press, or add one below.",
+                style = ZText.body(Z.palette),
+                color = Z.palette.muted,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
+            )
+        }
         Column {
-            val widgets by viewModel.widgets.collectAsState()
             val swapThresholds = remember(widgets) {
                 Array(widgets.size) { floatArrayOf(0f, 0f) }
             }
@@ -112,6 +131,10 @@ fun WidgetColumn(
                         onWidgetUpdate = {
                             viewModel.updateWidget(it)
                         },
+                        movePages = page?.others ?: emptyList(),
+                        onMoveToPage = {
+                            viewModel.moveToPage(widget, it)
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .onPlaced {
@@ -153,51 +176,84 @@ fun WidgetColumn(
         }
 
         val editButton by viewModel.editButton.collectAsState()
-        if (editMode || editButton == true) {
-            val title = stringResource(
-                if (editMode) R.string.widget_add_widget
-                else R.string.menu_edit_widgets,
-            )
-
-            ZButton(
+        if (sidePage) {
+            // Side pages always offer the add key, so a widget is two taps away.
+            Row(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ZKey(
+                    title = stringResource(R.string.widget_add_widget),
+                    icon = R.drawable.add_20px,
+                    primary = true,
+                    onClick = { setPicker(true) },
+                )
+                if (!editMode && widgets.isNotEmpty()) {
+                    ZKey(
+                        title = stringResource(R.string.menu_edit_widgets),
+                        icon = R.drawable.edit_20px,
+                        primary = false,
+                        onClick = { onEditModeChange(true) },
+                    )
+                }
+            }
+        } else if (editMode || editButton == true) {
+            ZKey(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                title = stringResource(
+                    if (editMode) R.string.widget_add_widget
+                    else R.string.menu_edit_widgets,
+                ),
+                icon = if (editMode) R.drawable.add_20px else R.drawable.edit_20px,
                 primary = editMode,
-                minHeight = 44.dp,
                 onClick = {
                     if (!editMode) {
                         onEditModeChange(true)
                     } else {
-                        addNewWidget = true
+                        setPicker(true)
                     }
                 },
-            ) {
-                Icon(
-                    modifier = Modifier
-                        .padding(start = 4.dp, end = 8.dp)
-                        .size(18.dp),
-                    painter = painterResource(
-                        if (editMode) R.drawable.add_20px else R.drawable.edit_20px,
-                    ),
-                    contentDescription = null,
-                )
-                Text(
-                    text = title.uppercase(),
-                    style = ZText.body(Z.palette),
-                    modifier = Modifier.padding(end = 4.dp),
-                )
-            }
-
+            )
         }
     }
 
     WidgetPickerSheet(
         expanded = addNewWidget,
-        onDismiss = { addNewWidget = false },
+        onDismiss = { setPicker(false) },
         onWidgetSelected = {
             viewModel.addWidget(it)
-            addNewWidget = false
+            setPicker(false)
         },
     )
+}
+
+@Composable
+private fun ZKey(
+    title: String,
+    icon: Int,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ZButton(
+        modifier = modifier.padding(vertical = 8.dp),
+        primary = primary,
+        minHeight = 44.dp,
+        onClick = onClick,
+    ) {
+        Icon(
+            modifier = Modifier
+                .padding(start = 4.dp, end = 8.dp)
+                .size(18.dp),
+            painter = painterResource(icon),
+            contentDescription = null,
+        )
+        Text(
+            text = title.uppercase(),
+            style = ZText.body(Z.palette),
+            modifier = Modifier.padding(end = 4.dp),
+        )
+    }
 }

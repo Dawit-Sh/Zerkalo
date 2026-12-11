@@ -10,9 +10,17 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.sheets.ConfigureWidgetSheet
-import de.mm20.launcher2.ui.launcher.widgets.external.AppWidget
 import de.mm20.launcher2.ui.launcher.widgets.favorites.AppsWidget
 import de.mm20.launcher2.ui.launcher.widgets.notes.NotesWidget
 import de.mm20.launcher2.widgets.AppWidget
@@ -52,6 +59,7 @@ import de.mm20.launcher2.ui.launcher.widgets.hud.NowPlayingWidget
 import de.mm20.launcher2.ui.theme.zerkalo.Z
 import de.mm20.launcher2.ui.theme.zerkalo.ZHeading
 import de.mm20.launcher2.ui.theme.zerkalo.ZPanel
+import de.mm20.launcher2.ui.theme.zerkalo.ZText
 import de.mm20.launcher2.ui.theme.zerkalo.panelShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.draw.shadow
@@ -64,6 +72,8 @@ fun WidgetItem(
     onWidgetAdd: (widget: Widget, offset: Int) -> Unit = { _, _ -> },
     onWidgetUpdate: (widget: Widget) -> Unit = {},
     onWidgetRemove: () -> Unit = {},
+    movePages: List<WidgetPage> = emptyList(),
+    onMoveToPage: (WidgetPage) -> Unit = {},
     draggableState: DraggableState = rememberDraggableState {},
     onDragStopped: () -> Unit = {}
 ) {
@@ -74,7 +84,8 @@ fun WidgetItem(
     var isDragged by remember { mutableStateOf(false) }
     val elevation by animateDpAsState(if (isDragged) 8.dp else 0.dp)
 
-    val boxed = editMode || !(widget is AppWidget && !widget.config.background)
+    // Any app's widget is drawn as Android draws it, with nothing of the HUD round it.
+    val boxed = editMode || widget !is AppWidget
     // Kvaesitso's own widgets bring their own padding, the HUD widgets use the panel's.
     val ownPadding = widget is AppWidget || widget is AppsWidget || widget is NotesWidget
 
@@ -108,8 +119,9 @@ fun WidgetItem(
                         )
                     )
                     Text(
-                        text = widget.getLabel(LocalContext.current),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = widget.getLabel(LocalContext.current).uppercase(),
+                        style = ZText.body(Z.palette),
+                        color = Z.palette.text,
                         modifier = Modifier
                             .weight(1f)
                             .padding(horizontal = 8.dp),
@@ -123,6 +135,39 @@ fun WidgetItem(
                             painterResource(R.drawable.tune_24px),
                             contentDescription = stringResource(R.string.settings)
                         )
+                    }
+                    if (movePages.isNotEmpty()) {
+                        var moveMenu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { moveMenu = true }) {
+                                Icon(
+                                    painterResource(R.drawable.swap_horiz_24px),
+                                    contentDescription = stringResource(R.string.zerkalo_move_widget),
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = moveMenu,
+                                onDismissRequest = { moveMenu = false },
+                            ) {
+                                for (page in movePages) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                stringResource(
+                                                    R.string.zerkalo_move_to,
+                                                    stringResource(page.title),
+                                                ).uppercase(),
+                                                style = ZText.body(Z.palette),
+                                            )
+                                        },
+                                        onClick = {
+                                            moveMenu = false
+                                            onMoveToPage(page)
+                                        },
+                                    )
+                                }
+                            }
+                        }
                     }
                     IconButton(onClick = { onWidgetRemove() }) {
                         Icon(
@@ -160,9 +205,17 @@ fun WidgetItem(
                         )
                     }
 
-                    is AppWidget -> {
-                        AppWidget(
-                            widget,
+                    is AppWidget -> Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val width = widget.config.width
+                        BareAppWidget(
+                            widget = widget,
+                            modifier = Modifier
+                                .then(if (width == null) Modifier.fillMaxWidth() else Modifier.width(width.dp))
+                                .height(widget.config.height.dp)
+                                .clip(RoundedCornerShape(dimensionResource(android.R.dimen.system_app_widget_background_radius))),
                             onWidgetUpdate = onWidgetUpdate,
                             onWidgetRemove = onWidgetRemove,
                         )

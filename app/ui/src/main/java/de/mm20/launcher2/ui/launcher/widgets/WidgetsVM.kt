@@ -9,6 +9,8 @@ import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.widgets.Widget
 import de.mm20.launcher2.widgets.WidgetRepository
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -43,6 +45,25 @@ class WidgetsVM(
 
     fun updateWidget(widget: Widget) {
         widgetRepository.update(widget)
+    }
+
+    /** Moves a widget to the end of another widget page. */
+    fun moveToPage(widget: Widget, page: WidgetPage) {
+        val target = page.target.id
+        if (target == parentId) return
+        viewModelScope.launch {
+            val count = widgetRepository.get(parent = target).first().size
+            widgetRepository.move(widget, target, count)
+        }
+    }
+
+    /** Moves the widget at [from] to [to], the others shifting to make room. */
+    fun move(from: Int, to: Int) {
+        val widgets = widgets.value.toMutableList()
+        if (from !in widgets.indices || to !in widgets.indices || from == to) return
+        val widget = widgets.removeAt(from)
+        widgets.add(to, widget)
+        widgetRepository.set(widgets, parentId)
     }
 
     fun moveUp(index: Int) {

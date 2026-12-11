@@ -15,6 +15,8 @@ data class ZerkaloLook(
     val flicker: Boolean = true,
     val glitch: Boolean = true,
     val tintIcons: Boolean = true,
+    /** Effects turn themselves off in battery saver and under 20% battery. */
+    val effectsAutoOff: Boolean = true,
 )
 
 class ZerkaloSettings internal constructor(
@@ -28,6 +30,7 @@ class ZerkaloSettings internal constructor(
                 flicker = it.zerkaloFlicker,
                 glitch = it.zerkaloGlitch,
                 tintIcons = it.zerkaloTintIcons,
+                effectsAutoOff = it.zerkaloEffectsAutoOff,
             )
         }.distinctUntilChanged()
 
@@ -48,6 +51,10 @@ class ZerkaloSettings internal constructor(
 
     fun setGlitch(enabled: Boolean) {
         launcherDataStore.update { it.copy(zerkaloGlitch = enabled) }
+    }
+
+    fun setEffectsAutoOff(enabled: Boolean) {
+        launcherDataStore.update { it.copy(zerkaloEffectsAutoOff = enabled) }
     }
 
     fun setTintIcons(enabled: Boolean) {

@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -313,7 +315,8 @@ fun WidgetPickerSheet(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                bottom = WindowInsets.navigationBars.asPaddingValues()
+                // The keyboard too: with a short list of results the sheet would sit under it.
+                bottom = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
                     .calculateBottomPadding() + 16.dp
             ),
             verticalArrangement = Arrangement.spacedBy(1.dp),

@@ -21,6 +21,11 @@ interface WidgetRepository: Backupable {
     fun delete(widget: Widget)
     fun set(widgets: List<Widget>, parentId: UUID? = null)
 
+    /**
+     * Moves a widget to another parent (another widget page), as its [position]th widget.
+     */
+    fun move(widget: Widget, parentId: UUID?, position: Int)
+
     fun exists(type: String): Flow<Boolean>
     fun count(type: String): Flow<Int>
 }
@@ -60,6 +65,16 @@ internal class WidgetRepositoryImpl(
         val dao = database.widgetDao()
         scope.launch {
             dao.delete(widget.id)
+        }
+    }
+
+    override fun move(widget: Widget, parentId: UUID?, position: Int) {
+        val dao = database.widgetDao()
+        scope.launch {
+            database.withWriteTransaction {
+                dao.delete(widget.id)
+                dao.insert(widget.toDatabaseEntity(position = position, parentId = parentId))
+            }
         }
     }
 
