@@ -7,6 +7,7 @@ import android.content.pm.LauncherApps
 import android.os.Build
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.ClockWeatherWidget
 import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
@@ -53,6 +54,10 @@ class WidgetsService(
 
     fun getBuiltInWidgets(): List<BuiltInWidgetInfo> {
         return listOf(
+            BuiltInWidgetInfo(
+                type = ClockWeatherWidget.Type,
+                label = ClockWeatherWidget.Label,
+            ),
             BuiltInWidgetInfo(
                 type = VitalsWidget.Type,
                 label = "Vitals",

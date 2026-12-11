@@ -115,6 +115,7 @@ import de.mm20.launcher2.ui.settings.SettingsActivity
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.ClockWeatherWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.VitalsWidget
@@ -155,7 +156,7 @@ fun ConfigureWidgetSheet(
                 is AppsWidget -> ConfigureFavoritesWidget(widget, onWidgetUpdated)
                 is MusicWidget -> ConfigureMusicWidget(widget, onWidgetUpdated)
                 is NotesWidget -> ConfigureNotesWidget(widget, onWidgetUpdated)
-                is VitalsWidget, is QuickOpsWidget, is ReadingWidget -> {
+                is VitalsWidget, is QuickOpsWidget, is ReadingWidget, is ClockWeatherWidget -> {
                     Text(
                         "Nothing to set up for this widget.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -698,6 +699,7 @@ fun ColumnScope.ConfigureAppWidget(
                     is AppsWidget -> it.copy(id = widget.id)
                     is NotesWidget -> it.copy(id = widget.id)
                     is VitalsWidget -> it.copy(id = widget.id)
+                    is ClockWeatherWidget -> it.copy(id = widget.id)
                     is QuickOpsWidget -> it.copy(id = widget.id)
                     is ReadingWidget -> it.copy(id = widget.id)
                 }

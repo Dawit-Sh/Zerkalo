@@ -71,6 +71,7 @@ import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
 import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.ClockWeatherWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.VitalsWidget
@@ -393,6 +394,7 @@ fun WidgetPickerSheet(
                                     AppsWidget.Type -> AppsWidget(id)
                                     NotesWidget.Type -> NotesWidget(id)
                                     VitalsWidget.Type -> VitalsWidget(id)
+                                    ClockWeatherWidget.Type -> ClockWeatherWidget(id)
                                     QuickOpsWidget.Type -> QuickOpsWidget(id)
                                     ReadingWidget.Type -> ReadingWidget(id)
                                     else -> return@clickable
@@ -414,6 +416,7 @@ fun WidgetPickerSheet(
                                         AppsWidget.Type -> R.drawable.apps_24px
                                         NotesWidget.Type -> R.drawable.sticky_note_2_24px
                                         VitalsWidget.Type -> R.drawable.battery_full_24px
+                                        ClockWeatherWidget.Type -> R.drawable.schedule_24px
                                         QuickOpsWidget.Type -> R.drawable.toggle_on_24px
                                         ReadingWidget.Type -> R.drawable.book_24px
                                         else -> R.drawable.widgets_24px

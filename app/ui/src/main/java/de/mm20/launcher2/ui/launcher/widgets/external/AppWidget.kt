@@ -86,6 +86,7 @@ fun AppWidget(
                     is de.mm20.launcher2.widgets.VitalsWidget -> it.copy(id = widget.id)
                     is de.mm20.launcher2.widgets.QuickOpsWidget -> it.copy(id = widget.id)
                     is de.mm20.launcher2.widgets.ReadingWidget -> it.copy(id = widget.id)
+                    is de.mm20.launcher2.widgets.ClockWeatherWidget -> it.copy(id = widget.id)
                 }
                 onWidgetUpdate(updatedWidget)
                 replaceWidget = false

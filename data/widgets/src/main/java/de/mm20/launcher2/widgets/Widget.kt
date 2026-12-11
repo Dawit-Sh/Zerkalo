@@ -69,6 +69,7 @@ sealed class Widget {
                 }
 
                 VitalsWidget.Type -> VitalsWidget(entity.id)
+                ClockWeatherWidget.Type -> ClockWeatherWidget(entity.id)
                 QuickOpsWidget.Type -> QuickOpsWidget(entity.id)
                 ReadingWidget.Type -> ReadingWidget(
                     entity.id,

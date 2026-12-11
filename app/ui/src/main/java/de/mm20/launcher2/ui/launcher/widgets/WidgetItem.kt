@@ -51,6 +51,8 @@ import de.mm20.launcher2.widgets.VitalsWidget
 import de.mm20.launcher2.widgets.QuickOpsWidget
 import de.mm20.launcher2.widgets.ReadingWidget
 import de.mm20.launcher2.ui.launcher.widgets.hud.AtmosWidget
+import de.mm20.launcher2.ui.launcher.widgets.side.ClockWeather
+import de.mm20.launcher2.widgets.ClockWeatherWidget
 import de.mm20.launcher2.ui.launcher.widgets.hud.HudQuickOps
 import de.mm20.launcher2.ui.launcher.widgets.hud.HudReading
 import de.mm20.launcher2.ui.launcher.widgets.hud.HudVitals
@@ -183,6 +185,8 @@ fun WidgetItem(
                     is WeatherWidget -> AtmosWidget(widget)
 
                     is MusicWidget -> NowPlayingWidget(widget)
+
+                    is ClockWeatherWidget -> ClockWeather(widget)
 
                     is CalendarWidget -> JobsWidget(widget)
 
