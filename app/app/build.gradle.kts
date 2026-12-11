@@ -33,8 +33,8 @@ android {
         applicationId = "dev.dawitsh.zerkalo"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 2
-        versionName = "1.1.0"
+        versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 3
+        versionName = "1.2.0"
         signingConfig = signingConfigs.getByName("debug")
     }
 
