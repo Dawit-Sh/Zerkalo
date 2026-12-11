@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -219,6 +220,7 @@ private fun SheetOfTiles(
     sizePx: Int,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
     var saving by remember { mutableStateOf(false) }
@@ -236,8 +238,8 @@ private fun SheetOfTiles(
                     saving = false
                     Toast.makeText(
                         context,
-                        if (where != null) context.getString(R.string.zerkalo_icon_check_saved, where)
-                        else context.getString(R.string.zerkalo_icon_check_not_saved),
+                        if (where != null) resources.getString(R.string.zerkalo_icon_check_saved, where)
+                        else resources.getString(R.string.zerkalo_icon_check_not_saved),
                         Toast.LENGTH_LONG,
                     ).show()
                 }

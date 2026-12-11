@@ -52,6 +52,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -100,6 +101,7 @@ fun WidgetGrid(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val snackbarHostState = LocalSnackbarHostState.current
     val widgetHost = LocalAppWidgetHost.current
@@ -123,8 +125,8 @@ fun WidgetGrid(
             lifecycleOwner.lifecycleScope.launch {
                 viewModel.removeWidget(widget)
                 val result = snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.widget_removed),
-                    actionLabel = context.getString(R.string.action_undo),
+                    message = resources.getString(R.string.widget_removed),
+                    actionLabel = resources.getString(R.string.action_undo),
                     duration = SnackbarDuration.Short,
                 )
                 if (result == SnackbarResult.ActionPerformed) {
