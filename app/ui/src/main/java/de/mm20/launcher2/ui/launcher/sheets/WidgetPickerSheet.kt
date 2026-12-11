@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -279,6 +280,8 @@ fun WidgetPickerSheet(
         val context = LocalContext.current
         val density = LocalDensity.current
         val viewModel: WidgetPickerSheetVM = viewModel(factory = WidgetPickerSheetVM.Factory)
+        // The view model outlives the sheet; start every opening with the full list.
+        LaunchedEffect(Unit) { viewModel.search("") }
 
         val bindAppWidgetStarter =
             rememberLauncherForActivityResult(BindAndConfigureAppWidgetContract(density)) {

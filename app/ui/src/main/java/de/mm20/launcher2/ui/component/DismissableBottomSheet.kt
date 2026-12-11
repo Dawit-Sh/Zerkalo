@@ -15,6 +15,8 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFocusManager
@@ -196,6 +199,8 @@ fun <T> DismissableBottomSheet(
                 val containerHeight = maxHeight.toPixels()
                 var sheetHeight by remember { mutableIntStateOf(0) }
 
+                val finger = remember { FingerOnSheet() }
+
                 val flingBehavior =
                     AnchoredDraggableDefaults.flingBehavior(
                         state = draggableState,
@@ -209,11 +214,26 @@ fun <T> DismissableBottomSheet(
                     modifier = Modifier
                         .statusBarsPadding()
                         .focusRequester(focusRequester)
+                        .pointerInput(finger) {
+                            // Only watches, never consumes: is a finger on the sheet right now?
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                finger.down = true
+                                try {
+                                    do {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    } while (event.changes.any { it.pressed })
+                                } finally {
+                                    finger.down = false
+                                }
+                            }
+                        }
                         .nestedScroll(
                             remember(draggableState) {
                                 BottomSheetNestedScrollConnection(
                                     anchoredDraggableState = draggableState,
                                     flingBehavior = flingBehavior,
+                                    finger = finger,
                                 )
                             }
                         )
@@ -278,14 +298,24 @@ fun <T> DismissableBottomSheet(
     }
 }
 
+/**
+ * Compose reports a text field bringing itself into view (typing, clearing a search) as a user
+ * scroll. Without a finger on the sheet, the leftover of that scroll used to slide the sheet off
+ * screen without closing it.
+ */
+private class FingerOnSheet {
+    var down = false
+}
+
 private fun BottomSheetNestedScrollConnection(
     anchoredDraggableState: AnchoredDraggableState<SheetValue>,
     flingBehavior: FlingBehavior,
+    finger: FingerOnSheet,
 ): NestedScrollConnection =
     object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
             val delta = available.y
-            return if (delta < 0 && source == NestedScrollSource.UserInput) {
+            return if (delta < 0 && source == NestedScrollSource.UserInput && finger.down) {
                 anchoredDraggableState.dispatchRawDelta(delta).toOffset()
             } else {
                 Offset.Zero
@@ -297,7 +327,7 @@ private fun BottomSheetNestedScrollConnection(
             available: Offset,
             source: NestedScrollSource,
         ): Offset {
-            return if (source == NestedScrollSource.UserInput) {
+            return if (source == NestedScrollSource.UserInput && finger.down) {
                 anchoredDraggableState.dispatchRawDelta(available.y).toOffset()
             } else {
                 Offset.Zero
